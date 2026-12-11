@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>옷결 · Atelier</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f3eee7'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia' font-size='16' fill='%239c4e36'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@500;600&display=swap" rel="stylesheet">
+<script>
+  try {
+    var saved = localStorage.getItem('atelier-theme');
+    var theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme;
+  } catch (e) {}
+</script>
+<style>
+  :root {
+    --bg: #f3eee7;
+    --bg-2: #faf7f3;
+    --paper: #fffdfb;
+    --ink: #2c261f;
+    --ink-soft: #6f6458;
+    --line: rgba(74, 52, 32, 0.12);
+    --accent: #9c4e36;
+    --accent-ink: #fff8f4;
+    --chip: #efe6da;
+    --chip-on: #2c261f;
+    --chip-on-ink: #f6f0e8;
+    --shadow: 0 1px 2px rgba(70, 48, 24, 0.04), 0 12px 32px rgba(70, 48, 24, 0.07);
+    --shadow-soft: 0 8px 24px rgba(70, 48, 24, 0.06);
+    --serif: "Fraunces", "Noto Serif KR", "Apple SD Gothic Neo", serif;
+    --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    --board: #ffffff;
+    --danger: #9c3b3b;
+    --ss: #3f6b52;
+    --ss-bg: #e5f0e6;
+    --fw: #8a4b32;
+    --fw-bg: #f6e6da;
+    --radius: 20px;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #161310;
+    --bg-2: #1e1a16;
+    --paper: #26211c;
+    --ink: #f4eee7;
+    --ink-soft: #b6aa9e;
+    --line: rgba(244, 232, 216, 0.12);
+    --accent: #e39a7a;
+    --accent-ink: #2a160f;
+    --chip: #322b25;
+    --chip-on: #f3eadf;
+    --chip-on-ink: #241c16;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.35);
+    --shadow-soft: 0 10px 28px rgba(0, 0, 0, 0.28);
+    --ss: #b7d7c2;
+    --ss-bg: #24352c;
+    --fw: #f0c2a8;
+    --fw-bg: #3a2a22;
+    --danger: #f0a0a0;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  img { max-width: 100%; display: block; }
+  h1, h2, h3, .serif { font-family: var(--serif); font-weight: 560; letter-spacing: -0.03em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  .shell {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    flex: 0 0 auto;
+  }
+  .brand { display: flex; flex-direction: column; line-height: 1; min-width: 72px; }
+  .brand-en {
+    font-family: var(--serif);
+    font-weight: 560;
+    font-size: 26px;
+    letter-spacing: -0.04em;
+    font-variation-settings: "SOFT" 40, "opsz" 72;
+  }
+  .brand-ko { margin-top: 3px; font-size: 11px; letter-spacing: 0.18em; color: var(--ink-soft); }
+  .tabs {
+    margin-inline: auto;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: color-mix(in srgb, var(--chip) 80%, transparent);
+    border-radius: 999px;
+  }
+  .tabs button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-weight: 500;
+  }
+  .tabs button[aria-selected="true"] {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--shadow-soft);
+  }
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    display: grid; place-items: center;
+    flex: 0 0 auto;
+    box-shadow: var(--shadow-soft);
+  }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .icon-sun { display: none; }
+  :root[data-theme="dark"] .icon-moon { display: none; }
+  :root[data-theme="dark"] .icon-sun { display: grid; }
+
+  .job {
+    margin: 0 16px 8px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--chip);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .job[hidden] { display: none; }
+  .spinner {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--ink) 20%, transparent);
+    border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
+    flex: 0 0 auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .shell-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 4px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .view-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0 4px;
+  }
+  .view-head > div { min-width: 0; flex: 1; }
+  .eyebrow {
+    margin: 0;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--accent);
+    font-size: 15px;
+  }
+  .view-head h1 { margin: 0; font-size: 36px; line-height: 1.1; }
+  .dek { margin: 6px 0 0; color: var(--ink-soft); font-size: 13.5px; }
+  .btn, .btn-primary { white-space: nowrap; flex-shrink: 0; }
+  .btn {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 999px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow-soft);
+    font-weight: 500;
+  }
+  .btn-primary {
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-weight: 600;
+    box-shadow: var(--shadow-soft);
+  }
+  .btn-quiet {
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    padding: 8px 10px;
+    border-radius: 999px;
+  }
+  .btn-danger { color: var(--danger); }
+  .row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+  .sticky-tools {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    padding: 10px 0 12px;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .chips { display: flex; gap: 6px; overflow: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 0;
+    background: var(--chip);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 14px;
+  }
+  @media (min-width: 900px) {
+    .gallery { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+    .scroll { padding-left: 28px; padding-right: 28px; }
+  }
+  .card {
+    background: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    min-width: 0;
+  }
+  .swatch {
+    aspect-ratio: 1;
+    width: 100%;
+    border: 0;
+    padding: 12px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    background-color: #efe8df;
+    background-image:
+      linear-gradient(45deg, #e5dacd 25%, transparent 25%),
+      linear-gradient(-45deg, #e5dacd 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e5dacd 75%),
+      linear-gradient(-45deg, transparent 75%, #e5dacd 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    cursor: pointer;
+  }
+  :root[data-theme="dark"] .swatch {
+    background-color: #2a241f;
+    background-image:
+      linear-gradient(45deg, #332c26 25%, transparent 25%),
+      linear-gradient(-45deg, #332c26 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #332c26 75%),
+      linear-gradient(-45deg, transparent 75%, #332c26 75%);
+  }
+  .swatch img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(40, 24, 12, 0.12)); }
+  .card-foot { display: flex; align-items: center; }
+  .cat-label {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    padding: 9px 12px;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .card-foot .icon-btn {
+    width: 32px; height: 32px; margin-right: 6px;
+    box-shadow: none; border: 0; background: transparent; color: var(--ink-soft);
+  }
+  .on-mark {
+    position: absolute; left: 8px; top: 8px;
+    background: var(--chip-on); color: var(--chip-on-ink);
+    font-size: 11px; border-radius: 999px; padding: 2px 7px;
+  }
+
+  .looks { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .look-card { position: relative; }
+  .look {
+    cursor: pointer; display: flex; flex-direction: column; text-align: left;
+    padding: 0; width: 100%; border: 0; background: transparent; color: inherit;
+  }
+  .look-copy { display: flex; align-items: center; gap: 6px; padding: 10px 12px 12px; }
+  .look-title {
+    font-family: var(--serif); font-size: 16px; font-weight: 560; letter-spacing: -0.03em;
+    flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .look-card .menu-btn {
+    position: absolute; right: 8px; top: 8px;
+    background: rgba(255, 253, 251, 0.92);
+    box-shadow: 0 1px 4px rgba(40, 24, 12, 0.12);
+  }
+  .folder-tag { padding: 0 12px 12px; margin-top: -6px; color: var(--ink-soft); font-size: 12px; }
+  .folder-remove { display: block; margin: -4px 8px 8px; }
+  .thumb {
+    aspect-ratio: 3 / 4;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+    position: relative;
+  }
+  .thumb canvas { width: 100%; height: 100%; display: block; }
+  .badge {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    border-radius: 999px;
+    padding: 3px 7px;
+    flex: 0 0 auto;
+  }
+  .badge.ss { background: var(--ss-bg); color: var(--ss); }
+  .badge.fw { background: var(--fw-bg); color: var(--fw); }
+  .menu-btn {
+    border: 0; background: transparent; color: var(--ink-soft);
+    width: 28px; height: 28px; border-radius: 999px; flex: 0 0 auto;
+  }
+
+  .empty {
+    margin: 28px auto;
+    max-width: 420px;
+    text-align: center;
+    padding: 28px 12px;
+  }
+  .empty h2 { margin: 0 0 8px; font-size: 30px; }
+  .empty p { margin: 0; color: var(--ink-soft); }
+
+  .folders { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .folder { padding: 12px; cursor: pointer; text-align: left; width: 100%; }
+  .folder-well {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #fff;
+    border-radius: 14px;
+    padding: 8px;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.05);
+  }
+  .folder-well .thumb { border-radius: 8px; overflow: hidden; }
+  .folder-well .blank {
+    aspect-ratio: 3/4; border-radius: 8px;
+    background: #f6f3ef; box-shadow: inset 0 0 0 1px rgba(0,0,0,.04);
+  }
+  .folder h3 { margin: 10px 4px 0; font-size: 22px; }
+  .folder p { margin: 2px 4px 4px; color: var(--ink-soft); font-size: 13px; }
+
+  /* Editor */
+  .editor { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .editor-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 12px 8px;
+    flex: 0 0 auto;
+  }
+  .back {
+    width: 40px; height: 40px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--paper);
+    box-shadow: var(--shadow-soft);
+  }
+  .title-input {
+    flex: 1; min-width: 0;
+    border: 0; background: transparent;
+    font-family: var(--serif);
+    font-size: 26px; font-weight: 560;
+    letter-spacing: -0.03em;
+    padding: 4px 2px;
+  }
+  .title-input::placeholder { color: color-mix(in srgb, var(--ink) 35%, transparent); }
+  .seg { display: flex; background: var(--chip); border-radius: 999px; padding: 3px; flex: 0 0 auto; }
+  .seg button { border: 0; background: transparent; border-radius: 999px; padding: 6px 10px; font-size: 12.5px; color: var(--ink-soft); font-weight: 500; }
+  .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-soft); }
+  .save-dot { font-size: 12px; color: var(--ink-soft); min-width: 42px; text-align: right; }
+  .sel-bar {
+    position: absolute; top: 10px; left: 12px; right: 12px; z-index: 6;
+    display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .sel-bar button { pointer-events: auto; }
+  .sel-bar[hidden] { display: none; }
+  .sel-bar button { font-size: 13px; padding: 7px 10px; }
+
+  .editor-body {
+    flex: 1; min-height: 0;
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr) minmax(280px, 34%);
+    gap: 12px;
+    padding: 0 12px 12px;
+  }
+  .dock {
+    min-height: 0; min-width: 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .dock-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 12px 12px 0;
+  }
+  .dock-head h2 { margin: 0; font-size: 22px; }
+  .dock-head span { color: var(--ink-soft); font-size: 12px; }
+  .dock-chips { padding: 8px; }
+  .dock-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    overflow: auto;
+    padding: 0 8px 10px;
+    align-content: start;
+    touch-action: pan-y;
+  }
+  .dock-item {
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 14px;
+    overflow: hidden;
+    padding: 0;
+    text-align: left;
+  }
+  .dock-item.on { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .dock-item .swatch { padding: 6px; aspect-ratio: 1; }
+  .dock-cat {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: var(--paper);
+    color: var(--ink-soft);
+    font-size: 11px;
+    padding: 5px 6px 6px;
+    text-align: center;
+  }
+  .stage-col { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .stage {
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    touch-action: none;
+  }
+  .board {
+    position: relative;
+    background: var(--board);
+    border-radius: 2px;
+    box-shadow: 0 18px 50px rgba(60, 40, 20, 0.14), 0 2px 0 rgba(255,255,255,.6) inset;
+    touch-action: none;
+    overflow: hidden;
+    flex: 0 0 auto;
+  }
+  :root[data-theme="dark"] .board {
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  }
+  .board-empty {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    color: #9a9086;
+    padding: 24px;
+    text-align: center;
+    pointer-events: none;
+    font-size: 14px;
+  }
+  .piece {
+    position: absolute;
+    touch-action: none;
+    cursor: grab;
+  }
+  .piece img {
+    width: 100%; height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .piece .bbox { position: absolute; inset: 0; pointer-events: none; }
+  .piece.selected .bbox { outline: 1.5px dashed rgba(156, 78, 54, 0.9); outline-offset: 4px; }
+  .piece img { filter: drop-shadow(0 8px 10px rgba(40, 24, 12, 0.16)); }
+  .handle {
+    display: none;
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid #9c4e36;
+    box-shadow: 0 1px 4px rgba(0,0,0,.18);
+    padding: 0;
+    z-index: 2;
+    touch-action: none;
+  }
+  .piece.selected .handle { display: block; }
+  .handle.nw { left: 2px; top: 2px; cursor: nwse-resize; }
+  .handle.ne { right: 2px; top: 2px; cursor: nesw-resize; }
+  .handle.sw { left: 2px; bottom: 2px; cursor: nesw-resize; }
+  .handle.se { right: 2px; bottom: 2px; cursor: nwse-resize; }
+  .handle.rot { left: 50%; top: 8px; transform: translateX(-50%); cursor: grab; }
+  .handle.rot::after {
+    content: "";
+    position: absolute; left: 50%; top: -10px;
+    width: 1px; height: 10px; background: #9c4e36;
+    transform: translateX(-50%);
+  }
+
+  .ref-dock { padding: 12px; gap: 8px; }
+  .ref-box {
+    flex: 1; min-height: 0;
+    border-radius: 16px;
+    border: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .ref-box img { width: 100%; height: 100%; object-fit: contain; background: #1a1613; }
+  :root[data-theme="light"] .ref-box img { background: #f7f1ea; }
+  .ref-empty {
+    margin: auto; text-align: center; color: var(--ink-soft); padding: 16px;
+  }
+  .ref-empty strong { display: block; font-family: var(--serif); font-size: 22px; font-weight: 560; color: var(--ink); margin-bottom: 4px; }
+  .ref-actions {
+    position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px;
+  }
+  .memo { display: flex; flex-direction: column; gap: 4px; flex: 0 0 auto; }
+  .memo span { font-size: 12px; color: var(--ink-soft); }
+  .memo textarea {
+    height: 72px; resize: none; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--bg);
+    padding: 8px 10px;
+  }
+
+  .mobile-bar { display: none; }
+  @media (max-width: 960px) {
+    .brand-ko { display: none; }
+    .brand-en { font-size: 22px; }
+    .tabs button { padding: 8px 10px; }
+    .view-head { flex-direction: column; align-items: stretch; }
+    .view-head h1 { font-size: 30px; }
+    .row-actions { justify-content: flex-start; }
+    .editor-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); padding-bottom: 0; }
+    .stage-col { grid-column: 1; grid-row: 1; }
+    .wardrobe-dock, .ref-dock { display: none; }
+    .editor.sheet-wardrobe .wardrobe-dock,
+    .editor.sheet-ref .ref-dock {
+      display: flex;
+      grid-column: 1;
+      grid-row: 2;
+      max-height: none;
+      min-height: 0;
+      border-radius: 18px 18px 0 0;
+    }
+    .editor.sheet-wardrobe .editor-body,
+    .editor.sheet-ref .editor-body { grid-template-rows: minmax(0, 1fr) minmax(180px, 46dvh); }
+    .mobile-bar {
+      display: flex; gap: 8px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+    .mobile-bar button { flex: 1; }
+    .mobile-bar button[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); border-color: transparent; }
+    .title-input { font-size: 20px; }
+    .seg button { padding: 6px 8px; }
+    .save-dot { display: none; }
+  }
+  @media (min-width: 1280px) {
+    .editor-body { grid-template-columns: 260px minmax(0, 1fr) 380px; }
+  }
+
+  .modal-back {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(44, 32, 22, 0.38);
+    display: grid; place-items: end center;
+    padding: 16px;
+  }
+  @media (min-width: 720px) { .modal-back { place-items: center; } }
+  :root[data-theme="dark"] .modal-back { background: rgba(0, 0, 0, 0.55); }
+  .modal {
+    width: min(440px, 100%);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 24px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
+    max-height: min(86dvh, 720px);
+    overflow: auto;
+  }
+  .modal.wide { width: min(640px, 100%); }
+  .modal h2 { margin: 0 0 6px; font-size: 28px; }
+  .modal .sub { margin: 0 0 14px; color: var(--ink-soft); font-size: 14px; }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cat-grid button, .pick-list button.pick {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: left;
+    font-weight: 500;
+  }
+  .cat-grid button[aria-pressed="true"], .pick.on {
+    background: var(--chip-on); color: var(--chip-on-ink); border-color: transparent;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .modal input[type="text"] {
+    width: 100%; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); padding: 12px; margin-top: 8px;
+  }
+  .pick-list { display: flex; flex-direction: column; gap: 8px; }
+  .pick {
+    display: flex; gap: 10px; align-items: center; width: 100%;
+  }
+  .pick .mini {
+    width: 42px; height: 56px; border-radius: 6px; overflow: hidden; background: #fff; flex: 0 0 auto;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.06);
+  }
+  .pick .mini canvas { width: 100%; height: 100%; }
+  .preview-stage {
+    background-color: #efe8df;
+    background-image:
+      linear-gradient(45deg, #e5dacd 25%, transparent 25%),
+      linear-gradient(-45deg, #e5dacd 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e5dacd 75%),
+      linear-gradient(-45deg, transparent 75%, #e5dacd 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    border-radius: 16px;
+    display: grid; place-items: center;
+    min-height: 240px;
+    padding: 16px;
+  }
+  .preview-stage img { max-height: 62dvh; object-fit: contain; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(12px);
+    background: var(--chip-on); color: var(--chip-on-ink);
+    padding: 10px 14px; border-radius: 999px;
+    font-size: 13.5px; opacity: 0; pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 60; max-width: min(92vw, 420px); text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const CATS = [
+  ['outer', '아우터'],
+  ['top', '상의'],
+  ['pants', '바지'],
+  ['skirt', '스커트'],
+  ['dress', '원피스'],
+  ['bag', '가방'],
+  ['shoes', '신발'],
+  ['acc', '악세사리'],
+];
+const CAT_LABEL = Object.fromEntries(CATS);
+const ANCHOR = {
+  outer: [0.5, 0.36], top: [0.5, 0.34], pants: [0.5, 0.64], skirt: [0.5, 0.58],
+  dress: [0.5, 0.48], bag: [0.74, 0.56], shoes: [0.5, 0.84], acc: [0.28, 0.3],
+};
+const BASE_SCALE = { outer: 0.48, top: 0.42, pants: 0.34, skirt: 0.36, dress: 0.5, bag: 0.28, shoes: 0.3, acc: 0.2 };
+
+const state = {
+  tab: 'wardrobe',
+  theme: document.documentElement.dataset.theme || 'light',
+  cat: 'all',
+  season: 'all',
+  items: [],
+  outfits: [],
+  collections: [],
+  editingId: null,
+  selected: null,
+  sheet: null,
+  folderId: null,
+  modal: null,
+  job: '',
+  drag: null,
+  renderQueued: false,
+  savedLabel: '',
+};
+
+let db;
+const itemUrls = new Map();
+const imageCache = new Map();
+const imageStatus = new Map();
+const imageWaiters = new Map();
+const refUrls = new Map();
+const saveTimers = new Map();
+let stageObserver = null;
+
+const $app = () => document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+const catOf = (id) => CAT_LABEL[id] || '상의';
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function itemById(id) { return state.items.find((it) => it.id === id) || null; }
+function outfitById(id) { return state.outfits.find((o) => o.id === id) || null; }
+function currentOutfit() { return outfitById(state.editingId); }
+function collectionOfOutfit(id) {
+  return state.collections.find((c) => (c.outfitIds || []).includes(id)) || null;
+}
+
+function itemUrl(item) {
+  let url = itemUrls.get(item.id);
+  if (!url) {
+    url = URL.createObjectURL(item.blob);
+    itemUrls.set(item.id, url);
+  }
+  return url;
+}
+function refUrl(outfit) {
+  if (!outfit?.refBlob) return '';
+  const prev = refUrls.get(outfit.id);
+  if (prev && prev.blob === outfit.refBlob) return prev.url;
+  if (prev) URL.revokeObjectURL(prev.url);
+  const url = URL.createObjectURL(outfit.refBlob);
+  refUrls.set(outfit.id, { blob: outfit.refBlob, url });
+  return url;
+}
+
+function ensureImage(id) {
+  if (imageCache.has(id)) return Promise.resolve(imageCache.get(id));
+  const item = itemById(id);
+  if (!item) {
+    imageStatus.set(id, 'missing');
+    return Promise.resolve(null);
+  }
+  if (imageWaiters.has(id)) return imageWaiters.get(id);
+  imageStatus.set(id, 'loading');
+  const p = new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      imageCache.set(id, img);
+      imageStatus.set(id, 'ready');
+      imageWaiters.delete(id);
+      resolve(img);
+      scheduleThumbRefresh();
+    };
+    img.onerror = () => {
+      imageStatus.set(id, 'missing');
+      imageWaiters.delete(id);
+      resolve(null);
+      scheduleThumbRefresh();
+    };
+    img.src = itemUrl(item);
+  });
+  imageWaiters.set(id, p);
+  return p;
+}
+
+let thumbRefresh = 0;
+function scheduleThumbRefresh() {
+  clearTimeout(thumbRefresh);
+  thumbRefresh = setTimeout(paintAllThumbs, 30);
+}
+
+/* ---------- storage ---------- */
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('atelier-closet', 1);
+    req.onupgradeneeded = () => {
+      const base = req.result;
+      if (!base.objectStoreNames.contains('items')) base.createObjectStore('items', { keyPath: 'id' });
+      if (!base.objectStoreNames.contains('outfits')) base.createObjectStore('outfits', { keyPath: 'id' });
+      if (!base.objectStoreNames.contains('collections')) base.createObjectStore('collections', { keyPath: 'id' });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function txDone(tx) {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('abort'));
+  });
+}
+function idbAll(store) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+function idbPut(store, value) {
+  const tx = db.transaction(store, 'readwrite');
+  tx.objectStore(store).put(value);
+  return txDone(tx).catch((err) => {
+    toast('저장 공간이 부족하거나 저장에 실패했어요');
+    throw err;
+  });
+}
+function idbDel(store, id) {
+  const tx = db.transaction(store, 'readwrite');
+  tx.objectStore(store).delete(id);
+  return txDone(tx);
+}
+
+/* ---------- cutout ---------- */
+function canvasToBlob(canvas, type = 'image/png', quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob'))), type, quality);
+  });
+}
+async function fileToCanvas(file, maxEdge = 1400) {
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const scale = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * scale));
+  const h = Math.max(1, Math.round(bmp.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  return canvas;
+}
+function alphaRatio(canvas) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  let clear = 0;
+  let n = 0;
+  for (let i = 3; i < data.length; i += 64) {
+    n++;
+    if (data[i] < 250) clear++;
+  }
+  return n ? clear / n : 0;
+}
+function chokeAlpha(canvas, min = 20) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const d = img.data;
+  let changed = false;
+  for (let i = 3; i < d.length; i += 4) {
+    if (d[i] > 0 && d[i] < min) { d[i] = 0; changed = true; }
+  }
+  if (changed) ctx.putImageData(img, 0, 0);
+}
+function trimCanvas(src, pad = 10) {
+  const ctx = src.getContext('2d', { willReadFrequently: true });
+  const { data, width: w, height: h } = ctx.getImageData(0, 0, src.width, src.height);
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  const step = Math.max(1, Math.floor(Math.max(w, h) / 800));
+  for (let y = 0; y < h; y += step) {
+    for (let x = 0; x < w; x += step) {
+      if (data[(y * w + x) * 4 + 3] > 16) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return src;
+  minX = Math.max(0, minX - pad);
+  minY = Math.max(0, minY - pad);
+  maxX = Math.min(w - 1, maxX + pad + step);
+  maxY = Math.min(h - 1, maxY + pad + step);
+  const cw = maxX - minX + 1;
+  const ch = maxY - minY + 1;
+  if (cw > w - 2 && ch > h - 2) return src;
+  const out = document.createElement('canvas');
+  out.width = cw;
+  out.height = ch;
+  out.getContext('2d').drawImage(src, minX, minY, cw, ch, 0, 0, cw, ch);
+  return out;
+}
+
+/** Border flood-fill. Keeps interior colors that are not connected to the edge. */
+function localCutout(canvas) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const w = canvas.width;
+  const h = canvas.height;
+  const image = ctx.getImageData(0, 0, w, h);
+  const d = image.data;
+  const N = w * h;
+  const rs = [];
+  const gs = [];
+  const bs = [];
+  const take = (x, y) => {
+    const i = (y * w + x) * 4;
+    rs.push(d[i]); gs.push(d[i + 1]); bs.push(d[i + 2]);
+  };
+  for (let x = 0; x < w; x++) {
+    take(x, 0); take(x, h - 1);
+    if (h > 3) { take(x, 1); take(x, h - 2); }
+  }
+  for (let y = 0; y < h; y++) { take(0, y); take(w - 1, y); }
+  const med = (arr) => {
+    const s = arr.slice().sort((a, b) => a - b);
+    return s[s.length >> 1];
+  };
+  const br = med(rs), bgc = med(gs), bb = med(bs);
+  let varSum = 0;
+  for (let k = 0; k < rs.length; k++) {
+    const dr = rs[k] - br, dg = gs[k] - bgc, db = bs[k] - bb;
+    varSum += dr * dr + dg * dg + db * db;
+  }
+  const borderVar = varSum / rs.length;
+  const th = borderVar < 500 ? 40 : borderVar < 2200 ? 28 : 18;
+  const th2 = th * th;
+  const mask = new Uint8Array(N);
+  const stack = new Int32Array(N);
+  let sp = 0;
+  const consider = (n) => {
+    if (n < 0 || mask[n]) return;
+    const i = n * 4;
+    const dr = d[i] - br, dg = d[i + 1] - bgc, db = d[i + 2] - bb;
+    if (dr * dr + dg * dg + db * db <= th2) {
+      mask[n] = 1;
+      stack[sp++] = n;
+    }
+  };
+  for (let x = 0; x < w; x++) { consider(x); consider((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { consider(y * w); consider(y * w + w - 1); }
+  while (sp > 0) {
+    const p = stack[--sp];
+    const x = p % w;
+    const y = (p / w) | 0;
+    if (x > 0) consider(p - 1);
+    if (x + 1 < w) consider(p + 1);
+    if (y > 0) consider(p - w);
+    if (y + 1 < h) consider(p + w);
+  }
+  let removed = 0;
+  for (let i = 0; i < N; i++) if (mask[i]) removed++;
+  if (removed < N * 0.012 || removed > N * 0.9) return 'skipped';
+  const alpha = new Uint8ClampedArray(N);
+  alpha.fill(255);
+  for (let p = 0; p < N; p++) if (mask[p]) alpha[p] = 0;
+  const soft = th + 22;
+  const soft2 = soft * soft;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const p = y * w + x;
+      if (mask[p]) continue;
+      if (!(mask[p - 1] || mask[p + 1] || mask[p - w] || mask[p + w])) continue;
+      const i = p * 4;
+      const dr = d[i] - br, dg = d[i + 1] - bgc, db = d[i + 2] - bb;
+      const dist2 = dr * dr + dg * dg + db * db;
+      if (dist2 < soft2) alpha[p] = Math.max(0, Math.min(255, Math.round((Math.sqrt(dist2) / soft) * 255)));
+    }
+  }
+  for (let p = 0; p < N; p++) d[p * 4 + 3] = alpha[p];
+  ctx.putImageData(image, 0, 0);
+  return 'ok';
+}
+
+let mlLoad = null;
+function loadRemover() {
+  if (!mlLoad) {
+    mlLoad = (async () => {
+      const urls = [
+        'https://esm.sh/@imgly/background-removal@1.6.0',
+        'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.6.0/+esm',
+      ];
+      let last;
+      for (const url of urls) {
+        try {
+          const mod = await import(url);
+          const fn = mod.removeBackground || mod.default;
+          if (typeof fn === 'function') return fn;
+        } catch (err) { last = err; }
+      }
+      throw last || new Error('ml-unavailable');
+    })();
+  }
+  return mlLoad;
+}
+async function mlCutout(canvas, onProgress) {
+  const blob = await canvasToBlob(canvas);
+  const removeBackground = await loadRemover();
+  onProgress?.('배경을 지우는 중');
+  return await removeBackground(blob, {
+    model: 'isnet_quint8',
+    device: 'cpu',
+    output: { format: 'image/png', quality: 0.92, type: 'foreground' },
+    progress: (key, current, total) => {
+      if (!total) {
+        onProgress?.('배경을 지우는 중');
+        return;
+      }
+      const pct = Math.max(0, Math.min(100, Math.round((current / total) * 100)));
+      const label = /model|onnx/i.test(String(key)) ? '누끼 모델' : '준비';
+      onProgress?.(`${label} ${pct}%`);
+    },
+  });
+}
+
+async function cutoutFile(file, onProgress) {
+  onProgress?.('사진을 읽고 있어요');
+  const canvas = await fileToCanvas(file, 1400);
+  if (alphaRatio(canvas) > 0.02) {
+    const trimmed = trimCanvas(canvas);
+    return { blob: await canvasToBlob(trimmed), mode: 'alpha' };
+  }
+  if (navigator.onLine) {
+    try {
+      onProgress?.('누끼 모델을 준비하고 있어요');
+      const outBlob = await mlCutout(canvas, onProgress);
+      const bmp = await createImageBitmap(outBlob);
+      const cut = document.createElement('canvas');
+      cut.width = bmp.width;
+      cut.height = bmp.height;
+      cut.getContext('2d').drawImage(bmp, 0, 0);
+      bmp.close?.();
+      chokeAlpha(cut, 48);
+      const trimmed = trimCanvas(cut);
+      return { blob: await canvasToBlob(trimmed), mode: 'ml' };
+    } catch (err) {
+      console.warn('배경 제거 모델을 쓰지 못해 빠른 누끼로 전환합니다.', err);
+    }
+  }
+  onProgress?.('빠른 누끼를 따는 중');
+  await new Promise((r) => setTimeout(r, 20));
+  const mode = localCutout(canvas);
+  if (mode === 'ok') chokeAlpha(canvas, 28);
+  const trimmed = trimCanvas(canvas);
+  return { blob: await canvasToBlob(trimmed), mode: mode === 'ok' ? 'local' : 'original' };
+}
+
+/* ---------- thumbs ---------- */
+function drawPiece(ctx, img, p, W, H) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  const dw = p.s * W;
+  const dh = dw * (ih / iw);
+  ctx.save();
+  ctx.translate(p.x * W, p.y * H);
+  ctx.rotate((p.r || 0) * Math.PI / 180);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+}
+
+/** Baked thumbs that are blank or nearly blank are treated as unusable. */
+async function substantialThumb(blob) {
+  if (!blob || blob.size < 480) return null;
+  let bmp;
+  try { bmp = await createImageBitmap(blob); }
+  catch { return null; }
+  const S = 48;
+  const c = document.createElement('canvas');
+  c.width = S; c.height = S;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, S, S);
+  ctx.drawImage(bmp, 0, 0, S, S);
+  const data = ctx.getImageData(0, 0, S, S).data;
+  let ink = 0;
+  const total = S * S;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i] < 246 || data[i + 1] < 246 || data[i + 2] < 246) ink++;
+  }
+  if (ink / total < 0.004) {
+    bmp.close?.();
+    return null;
+  }
+  return bmp;
+}
+
+function prepThumb(canvas) {
+  const cssW = canvas.clientWidth || 240;
+  const cssH = canvas.clientHeight || Math.round(cssW * 4 / 3);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const bw = Math.max(1, Math.round(cssW * dpr));
+  const bh = Math.max(1, Math.round(cssH * dpr));
+  if (canvas.width !== bw || canvas.height !== bh) {
+    canvas.width = bw;
+    canvas.height = bh;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W: cssW, H: cssH };
+}
+function fillBoard(ctx, W, H) {
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+}
+async function paintThumb(canvas) {
+  const outfit = outfitById(canvas.dataset.thumb);
+  if (!outfit) return;
+  const seq = (canvas._seq = (canvas._seq || 0) + 1);
+  if (!canvas.clientWidth) {
+    canvas._tries = (canvas._tries || 0) + 1;
+    if (canvas._tries < 10) requestAnimationFrame(() => paintThumb(canvas));
+    return;
+  }
+  canvas._tries = 0;
+  const { ctx, W, H } = prepThumb(canvas);
+  const pieces = [...(outfit.items || [])].sort((a, b) => (a.z || 0) - (b.z || 0));
+  const allSettled = pieces.every((p) => imageCache.has(p.itemId) || imageStatus.get(p.itemId) === 'missing' || !itemById(p.itemId));
+
+  const drawLive = () => {
+    fillBoard(ctx, W, H);
+    let drawn = 0;
+    for (const p of pieces) {
+      const img = imageCache.get(p.itemId);
+      if (!img) continue;
+      drawPiece(ctx, img, p, W, H);
+      drawn++;
+    }
+    return drawn;
+  };
+
+  if (allSettled) {
+    const drawn = drawLive();
+    if (drawn === 0 && pieces.length && outfit.thumbBlob) {
+      const baked = await substantialThumb(outfit.thumbBlob);
+      if (canvas._seq !== seq) { baked?.close?.(); return; }
+      if (baked) {
+        fillBoard(ctx, W, H);
+        ctx.drawImage(baked, 0, 0, W, H);
+        baked.close?.();
+      }
+    }
+    return;
+  }
+
+  if (outfit.thumbBlob) {
+    const baked = await substantialThumb(outfit.thumbBlob);
+    if (canvas._seq !== seq) { baked?.close?.(); return; }
+    if (baked) {
+      fillBoard(ctx, W, H);
+      ctx.drawImage(baked, 0, 0, W, H);
+      baked.close?.();
+    } else fillBoard(ctx, W, H);
+  } else fillBoard(ctx, W, H);
+
+  await Promise.all(pieces.map((p) => ensureImage(p.itemId)));
+  if (canvas._seq !== seq) return;
+  const drawn = drawLive();
+  if (drawn === 0 && pieces.length && outfit.thumbBlob) {
+    const baked = await substantialThumb(outfit.thumbBlob);
+    if (canvas._seq !== seq) { baked?.close?.(); return; }
+    if (baked) {
+      fillBoard(ctx, W, H);
+      ctx.drawImage(baked, 0, 0, W, H);
+      baked.close?.();
+    }
+  }
+}
+function paintAllThumbs() {
+  requestAnimationFrame(() => {
+    document.querySelectorAll('canvas[data-thumb]').forEach((c) => { paintThumb(c); });
+  });
+}
+
+async function bakeThumb(outfit) {
+  const pieces = [...(outfit.items || [])].sort((a, b) => (a.z || 0) - (b.z || 0));
+  if (!pieces.length) return null;
+  await Promise.all(pieces.map((p) => ensureImage(p.itemId)));
+  const waiting = pieces.some((p) => imageStatus.get(p.itemId) === 'loading');
+  if (waiting) return null;
+  const drawable = pieces.filter((p) => imageCache.get(p.itemId));
+  if (!drawable.length) return null;
+  const W = 480, H = 640;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  for (const p of drawable) drawPiece(ctx, imageCache.get(p.itemId), p, W, H);
+  return canvasToBlob(canvas);
+}
+
+function placementRecord(items) {
+  return items.map(({ pid, itemId, x, y, s, r, z }) => ({
+    pid, itemId, x, y, s, r: r || 0, z: z || 1,
+  }));
+}
+async function persistOutfit(outfit, { bake = false } = {}) {
+  const record = {
+    id: outfit.id,
+    title: outfit.title || '',
+    season: outfit.season || '',
+    memo: outfit.memo || '',
+    refBlob: outfit.refBlob || null,
+    items: placementRecord(outfit.items || []),
+    thumbBlob: outfit.thumbBlob || null,
+    createdAt: outfit.createdAt,
+    updatedAt: outfit.updatedAt || Date.now(),
+  };
+  if (bake) {
+    try {
+      const baked = await bakeThumb(record);
+      if (baked) {
+        record.thumbBlob = baked;
+        outfit.thumbBlob = baked;
+      } else if (!record.items.length) {
+        record.thumbBlob = null;
+        outfit.thumbBlob = null;
+      }
+    } catch (err) { console.warn(err); }
+  }
+  await idbPut('outfits', record);
+  state.savedLabel = '저장됨';
+  const dot = document.querySelector('.save-dot');
+  if (dot && state.editingId === outfit.id) dot.textContent = '저장됨';
+}
+function scheduleSave(outfit, opts = {}) {
+  outfit.updatedAt = Date.now();
+  state.savedLabel = '저장 중';
+  const dot = document.querySelector('.save-dot');
+  if (dot) dot.textContent = '저장 중';
+  clearTimeout(saveTimers.get(outfit.id));
+  saveTimers.set(outfit.id, setTimeout(() => {
+    persistOutfit(outfit, opts).catch((err) => console.warn(err));
+  }, 320));
+}
+
+/* ---------- placement ---------- */
+function initialScale(item) {
+  const base = BASE_SCALE[item.category] ?? 0.4;
+  if (!item.w || !item.h) return base;
+  const hFrac = base * (item.h / item.w) * 0.75;
+  if (hFrac > 0.64) return base * (0.64 / hFrac);
+  return base;
+}
+function placeItem(item) {
+  const outfit = currentOutfit();
+  if (!outfit || !item) return;
+  const existing = (outfit.items || []).find((p) => p.itemId === item.id);
+  if (existing) {
+    state.selected = existing.pid;
+    state.sheet = null;
+    toast('이미 보드에 있는 옷이에요');
+    render();
+    return;
+  }
+  const [ax, ay] = ANCHOR[item.category] || [0.5, 0.5];
+  const same = outfit.items.filter((p) => itemById(p.itemId)?.category === item.category).length;
+  const piece = {
+    pid: uid(),
+    itemId: item.id,
+    x: Math.min(0.92, Math.max(0.08, ax + (same % 3 - 1) * 0.05)),
+    y: Math.min(0.92, Math.max(0.08, ay + Math.floor(same / 3) * 0.035)),
+    s: initialScale(item),
+    r: 0,
+    z: outfit.items.reduce((m, p) => Math.max(m, p.z || 0), 0) + 1,
+  };
+  outfit.items.push(piece);
+  state.selected = piece.pid;
+  state.sheet = null;
+  scheduleSave(outfit, { bake: true });
+  render();
+}
+function normalizeZ(items) {
+  [...items].sort((a, b) => (a.z || 0) - (b.z || 0)).forEach((p, i) => { p.z = i + 1; });
+}
+function selectedPiece() {
+  const o = currentOutfit();
+  return o?.items?.find((p) => p.pid === state.selected) || null;
+}
+function orderSelected(front) {
+  const o = currentOutfit();
+  const p = selectedPiece();
+  if (!o || !p) return;
+  p.z = front ? 100000 : -100000;
+  normalizeZ(o.items);
+  scheduleSave(o, { bake: true });
+  render();
+}
+function straighten() {
+  const o = currentOutfit();
+  const p = selectedPiece();
+  if (!o || !p) return;
+  p.r = 0;
+  scheduleSave(o, { bake: true });
+  render();
+}
+function removeSelected() {
+  const o = currentOutfit();
+  if (!o || !state.selected) return;
+  o.items = o.items.filter((p) => p.pid !== state.selected);
+  state.selected = null;
+  scheduleSave(o, { bake: true });
+  render();
+}
+
+function snapAngle(deg) {
+  let r = ((deg % 360) + 360) % 360;
+  for (const t of [0, 90, 180, 270, 360]) {
+    if (Math.abs(r - t) <= 3.5) return t % 360;
+  }
+  return deg;
+}
+function applyDrag(e) {
+  const drag = state.drag;
+  if (!drag) return;
+  const o = currentOutfit();
+  const p = o?.items?.find((it) => it.pid === drag.pid);
+  const el = document.querySelector(`.piece[data-pid="${CSS.escape(drag.pid)}"]`);
+  if (!p || !el) return;
+  const { width: W, height: H, left, top } = drag.rect;
+  if (drag.handle === 'move') {
+    p.x = Math.min(1.08, Math.max(-0.08, drag.orig.x + (e.clientX - drag.x) / W));
+    p.y = Math.min(1.08, Math.max(-0.08, drag.orig.y + (e.clientY - drag.y) / H));
+  } else if (drag.handle === 'rot') {
+    const cx = left + drag.orig.x * W;
+    const cy = top + drag.orig.y * H;
+    const a0 = Math.atan2(drag.y - cy, drag.x - cx);
+    const a1 = Math.atan2(e.clientY - cy, e.clientX - cx);
+    p.r = snapAngle(drag.orig.r + (a1 - a0) * 180 / Math.PI);
+  } else {
+    const cx = left + drag.orig.x * W;
+    const cy = top + drag.orig.y * H;
+    const d0 = Math.hypot(drag.x - cx, drag.y - cy) || 1;
+    const d1 = Math.hypot(e.clientX - cx, e.clientY - cy);
+    p.s = Math.min(1.55, Math.max(0.06, drag.orig.s * (d1 / d0)));
+  }
+  el.style.left = (p.x * 100) + '%';
+  el.style.top = (p.y * 100) + '%';
+  el.style.width = (p.s * 100) + '%';
+  el.style.transform = `translate(-50%, -50%) rotate(${p.r || 0}deg)`;
+  el.style.zIndex = '1000';
+}
+
+/* ---------- render ---------- */
+function filteredItems() {
+  if (state.cat === 'all') return state.items;
+  return state.items.filter((it) => it.category === state.cat);
+}
+function filteredOutfits(list) {
+  if (state.season === 'all') return list;
+  return list.filter((o) => o.season === state.season);
+}
+function seasonBadge(season) {
+  if (season === 'ss') return '<span class="badge ss">봄여름</span>';
+  if (season === 'fw') return '<span class="badge fw">가을겨울</span>';
+  return '';
+}
+function chipsHtml(current, name) {
+  const all = `<button class="chip" data-act="chip" data-group="${name}" data-value="all" aria-pressed="${current === 'all' ? 'true' : 'false'}">전체</button>`;
+  if (name === 'cat') {
+    return all + CATS.map(([id, label]) => `<button class="chip" data-act="chip" data-group="cat" data-value="${id}" aria-pressed="${current === id ? 'true' : 'false'}">${label}</button>`).join('');
+  }
+  return all + [
+    ['ss', '봄여름'],
+    ['fw', '가을겨울'],
+  ].map(([id, label]) => `<button class="chip" data-act="chip" data-group="season" data-value="${id}" aria-pressed="${current === id ? 'true' : 'false'}">${label}</button>`).join('');
+}
+function clothCard(item, { dock = false } = {}) {
+  const onBoard = !!currentOutfit()?.items?.some((p) => p.itemId === item.id);
+  if (dock) {
+    return `<div class="dock-item ${onBoard ? 'on' : ''}">
+      <button class="swatch" data-act="place" data-id="${item.id}" aria-label="${esc(catOf(item.category))} 보드에 올리기">
+        <img alt="" src="${itemUrl(item)}" draggable="false">
+        ${onBoard ? '<span class="on-mark">보드</span>' : ''}
+      </button>
+      <button class="dock-cat" data-act="recat" data-id="${item.id}">${esc(catOf(item.category))}</button>
+    </div>`;
+  }
+  return `<article class="card">
+    <button class="swatch" data-act="preview" data-id="${item.id}" aria-label="${esc(catOf(item.category))} 크게 보기">
+      <img alt="" src="${itemUrl(item)}" draggable="false">
+    </button>
+    <div class="card-foot">
+      <button class="cat-label" data-act="recat" data-id="${item.id}">${esc(catOf(item.category))}</button>
+      <button class="icon-btn" data-act="del-item" data-id="${item.id}" aria-label="옷 삭제">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12M9 7V5h6v2M8 7l1 13h6l1-13"/></svg>
+      </button>
+    </div>
+  </article>`;
+}
+function lookCard(o) {
+  const folder = collectionOfOutfit(o.id);
+  const inFolderView = state.folderId && folder?.id === state.folderId;
+  return `<article class="card look-card">
+    <button class="look" data-act="open-outfit" data-id="${o.id}">
+      <div class="thumb"><canvas data-thumb="${o.id}"></canvas></div>
+      <span class="look-copy">
+        <span class="look-title">${esc(o.title || '이름 없는 코디')}</span>
+        ${seasonBadge(o.season)}
+      </span>
+    </button>
+    <button class="menu-btn" data-act="outfit-menu" data-id="${o.id}" aria-label="코디 메뉴">···</button>
+    ${folder && !inFolderView ? `<div class="folder-tag">${esc(folder.title)}</div>` : ''}
+    ${inFolderView ? `<button class="btn-quiet folder-remove" data-act="remove-from-folder" data-id="${o.id}">폴더에서 빼기</button>` : ''}
+  </article>`;
+}
+function folderCard(col) {
+  const outfits = (col.outfitIds || []).map(outfitById).filter(Boolean).slice(0, 4);
+  const cells = [0, 1, 2, 3].map((i) => outfits[i]
+    ? `<div class="thumb"><canvas data-thumb="${outfits[i].id}"></canvas></div>`
+    : '<div class="blank"></div>').join('');
+  return `<button class="card folder" data-act="open-folder" data-id="${col.id}">
+    <div class="folder-well">${cells}</div>
+    <h3>${esc(col.title || '이름 없는 컬렉션')}</h3>
+    <p>${(col.outfitIds || []).length}개의 코디</p>
+  </button>`;
+}
+
+function boardHtml(outfit) {
+  const pieces = [...(outfit.items || [])].sort((a, b) => (a.z || 0) - (b.z || 0));
+  const nodes = pieces.map((p) => {
+    const item = itemById(p.itemId);
+    if (!item) return '';
+    const sel = p.pid === state.selected ? 'selected' : '';
+    const z = p.pid === state.selected ? 1000 : (p.z || 1);
+    return `<div class="piece ${sel}" data-pid="${p.pid}" style="left:${p.x * 100}%;top:${p.y * 100}%;width:${p.s * 100}%;aspect-ratio:${item.w || 1} / ${item.h || 1};transform:translate(-50%,-50%) rotate(${p.r || 0}deg);z-index:${z}">
+      <img alt="${esc(catOf(item.category))}" src="${itemUrl(item)}" draggable="false">
+      <div class="bbox"></div>
+      <button class="handle nw" data-handle="nw" aria-label="크기"></button>
+      <button class="handle ne" data-handle="ne" aria-label="크기"></button>
+      <button class="handle sw" data-handle="sw" aria-label="크기"></button>
+      <button class="handle se" data-handle="se" aria-label="크기"></button>
+      <button class="handle rot" data-handle="rot" aria-label="회전"></button>
+    </div>`;
+  }).join('');
+  const empty = pieces.length ? '' : '<div class="board-empty">옷장에서 옷을 골라<br>이 흰 보드 위에 올려 보세요</div>';
+  return `<div class="board" data-board="1">${empty}${nodes}</div>`;
+}
+
+function modalHtml() {
+  const m = state.modal;
+  if (!m) return '';
+  if (m.type === 'category') {
+    return `<div class="modal-back" data-act="modal-cancel">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title">카테고리</h2>
+        <p class="sub">${m.purpose === 'add' ? '이 옷이 들어갈 칸을 골라 주세요.' : '카드에 표시할 분류를 바꿉니다.'}</p>
+        <div class="cat-grid">
+          ${CATS.map(([id, label]) => `<button data-act="pick-cat" data-value="${id}" aria-pressed="${m.current === id ? 'true' : 'false'}">${label}</button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+  if (m.type === 'confirm') {
+    return `<div class="modal-back">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h2>${esc(m.title)}</h2>
+        <p class="sub">${esc(m.body || '')}</p>
+        <div class="modal-actions">
+          <button class="btn" data-act="modal-no">취소</button>
+          <button class="btn-primary" data-act="modal-yes">${esc(m.okLabel || '확인')}</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (m.type === 'prompt') {
+    return `<div class="modal-back" data-act="modal-no">
+      <form class="modal" role="dialog" aria-modal="true" data-act="prompt-submit">
+        <h2>${esc(m.title)}</h2>
+        <input type="text" name="value" value="${esc(m.value || '')}" maxlength="40" autocomplete="off" aria-label="이름">
+        <div class="modal-actions">
+          <button class="btn" type="button" data-act="modal-no">취소</button>
+          <button class="btn-primary" type="submit">${esc(m.okLabel || '확인')}</button>
+        </div>
+      </form>
+    </div>`;
+  }
+  if (m.type === 'preview') {
+    const item = itemById(m.itemId);
+    if (!item) return '';
+    return `<div class="modal-back" data-act="modal-close">
+      <div class="modal wide" role="dialog" aria-modal="true">
+        <h2>${esc(catOf(item.category))}</h2>
+        <div class="preview-stage"><img alt="" src="${itemUrl(item)}"></div>
+        <div class="modal-actions">
+          <button class="btn" data-act="recat" data-id="${item.id}">카테고리 바꾸기</button>
+          <button class="btn-primary" data-act="modal-close">닫기</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (m.type === 'outfit-menu') {
+    const o = outfitById(m.outfitId);
+    const cols = state.collections;
+    return `<div class="modal-back" data-act="modal-close">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h2>${esc(o?.title || '코디')}</h2>
+        <div class="pick-list">
+          <button class="pick" data-act="ask-folder-for-outfit" data-id="${m.outfitId}">컬렉션에 담기</button>
+          <button class="pick btn-danger" data-act="del-outfit" data-id="${m.outfitId}">코디 삭제</button>
+        </div>
+        ${cols.length ? '' : '<p class="sub">컬렉션을 아직 만들지 않았다면, 담을 때 새로 만들 수 있어요.</p>'}
+      </div>
+    </div>`;
+  }
+  if (m.type === 'pick-folder') {
+    return `<div class="modal-back" data-act="modal-close">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h2>컬렉션에 담기</h2>
+        <div class="pick-list">
+          ${state.collections.map((c) => `<button class="pick ${ (c.outfitIds || []).includes(m.outfitId) ? 'on' : ''}" data-act="move-to-folder" data-folder="${c.id}" data-id="${m.outfitId}">${esc(c.title)}</button>`).join('') || '<p class="sub">컬렉션이 없어요.</p>'}
+          <button class="pick" data-act="new-folder-for" data-id="${m.outfitId}">새 컬렉션 만들기</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (m.type === 'pick-outfits') {
+    const chosen = new Set(m.ids || []);
+    return `<div class="modal-back">
+      <div class="modal wide" role="dialog" aria-modal="true">
+        <h2>코디 담기</h2>
+        <p class="sub">한 코디는 하나의 컬렉션에 들어가요.</p>
+        <div class="pick-list">
+          ${state.outfits.map((o) => `<button class="pick ${chosen.has(o.id) ? 'on' : ''}" data-act="toggle-outfit-pick" data-id="${o.id}">
+            <span class="mini"><canvas data-thumb="${o.id}"></canvas></span>
+            <span>${esc(o.title || '이름 없는 코디')}</span>
+          </button>`).join('') || '<p class="sub">먼저 코디를 만들어 주세요.</p>'}
+        </div>
+        <div class="modal-actions">
+          <button class="btn" data-act="modal-close">취소</button>
+          <button class="btn-primary" data-act="commit-outfit-picks">담기</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  return '';
+}
+
+function viewWardrobe() {
+  const list = filteredItems();
+  const addLabel = state.cat === 'all' ? '사진 추가' : `${catOf(state.cat)}로 추가`;
+  return `<div class="scroll">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow">Wardrobe</p>
+        <h1>옷장</h1>
+        <p class="dek">사진을 올리거나 ⌘/Ctrl+V로 붙여 넣으면 배경을 지워 두어요. 분류를 고른 뒤 넣으면 그 칸으로 들어갑니다.</p>
+      </div>
+      <button class="btn-primary" data-act="add-clothes">${esc(addLabel)}</button>
+    </div>
+    <div class="sticky-tools"><div class="chips">${chipsHtml(state.cat, 'cat')}</div></div>
+    ${list.length ? `<div class="gallery">${list.map((it) => clothCard(it)).join('')}</div>` : `<div class="empty"><h2>아직 옷이 없어요</h2><p>흰 배경에 가까운 사진일수록 누끼가 단정해요.</p></div>`}
+    <input type="file" accept="image/*" multiple hidden data-file="clothes">
+  </div>`;
+}
+function viewLooks() {
+  const list = filteredOutfits(state.outfits);
+  return `<div class="scroll">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow">Looks</p>
+        <h1>코디</h1>
+        <p class="dek">시즌이 지나면 봄여름·가을겨울로 숨겼다가, 전체에서 다시 꺼내면 돼요.</p>
+      </div>
+      <button class="btn-primary" data-act="new-outfit">새 코디</button>
+    </div>
+    <div class="sticky-tools"><div class="chips">${chipsHtml(state.season, 'season')}</div></div>
+    ${list.length ? `<div class="gallery looks">${list.map(lookCard).join('')}</div>` : `<div class="empty"><h2>${state.outfits.length ? '이 시즌의 코디가 없어요' : '아직 코디가 없어요'}</h2><p>${state.outfits.length ? '전체로 돌리면 숨겨 둔 코디가 다시 보여요.' : '흰 보드 위에 옷을 올려 한 벌을 만들어 보세요.'}</p></div>`}
+  </div>`;
+}
+function viewFolder() {
+  const col = state.collections.find((c) => c.id === state.folderId);
+  if (!col) { state.folderId = null; return viewFolders(); }
+  const outfits = (col.outfitIds || []).map(outfitById).filter(Boolean);
+  return `<div class="scroll">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow">Collection</p>
+        <h1>${esc(col.title || '컬렉션')}</h1>
+        <p class="dek">${outfits.length}개의 코디</p>
+      </div>
+      <div class="row-actions">
+        <button class="btn" data-act="back-folders">목록</button>
+        <button class="btn" data-act="rename-folder" data-id="${col.id}">이름</button>
+        <button class="btn" data-act="add-outfits" data-id="${col.id}">코디 담기</button>
+        <button class="btn btn-danger" data-act="del-folder" data-id="${col.id}">폴더 삭제</button>
+      </div>
+    </div>
+    ${outfits.length ? `<div class="gallery looks">${outfits.map(lookCard).join('')}</div>` : `<div class="empty"><h2>비어 있는 폴더</h2><p>코디 담기로 이 폴더에 모아 두세요.</p></div>`}
+  </div>`;
+}
+function viewFolders() {
+  return `<div class="scroll">
+    <div class="view-head">
+      <div>
+        <p class="eyebrow">Collections</p>
+        <h1>컬렉션</h1>
+        <p class="dek">코디 여러 벌을 폴더처럼 묶어 두세요.</p>
+      </div>
+      <button class="btn-primary" data-act="new-folder">새 컬렉션</button>
+    </div>
+    ${state.collections.length ? `<div class="gallery folders">${state.collections.map(folderCard).join('')}</div>` : `<div class="empty"><h2>아직 컬렉션이 없어요</h2><p>여행, 출근, 이번 시즌처럼 묶어 보면 좋아요.</p></div>`}
+  </div>`;
+}
+function viewEditor() {
+  const o = currentOutfit();
+  if (!o) { state.editingId = null; return viewLooks(); }
+  const items = filteredItems();
+  const sheet = state.sheet;
+  return `<div class="editor ${sheet === 'wardrobe' ? 'sheet-wardrobe' : ''} ${sheet === 'ref' ? 'sheet-ref' : ''}">
+    <div class="editor-bar">
+      <button class="back" data-act="close-editor" aria-label="코디 목록">←</button>
+      <input class="title-input" data-field="title" placeholder="이름 없는 코디" aria-label="코디 이름" autocomplete="off">
+      <div class="seg" role="group" aria-label="시즌 태그">
+        <button data-act="season" data-value="" aria-pressed="${!o.season ? 'true' : 'false'}">없음</button>
+        <button data-act="season" data-value="ss" aria-pressed="${o.season === 'ss' ? 'true' : 'false'}">봄여름</button>
+        <button data-act="season" data-value="fw" aria-pressed="${o.season === 'fw' ? 'true' : 'false'}">가을겨울</button>
+      </div>
+      <span class="save-dot">${esc(state.savedLabel || '')}</span>
+    </div>
+    <div class="editor-body">
+      <aside class="dock wardrobe-dock">
+        <div class="dock-head"><h2>옷장</h2><span>${items.length}</span></div>
+        <div class="dock-chips chips">${chipsHtml(state.cat, 'cat')}</div>
+        <div class="dock-grid" data-scroll="dock">
+          ${items.length ? items.map((it) => clothCard(it, { dock: true })).join('') : '<p class="sub" style="grid-column:1/-1;padding:8px;color:var(--ink-soft)">옷장에 옷을 먼저 넣어 주세요. 붙여넣기로 추가할 수 있어요.</p>'}
+        </div>
+      </aside>
+      <div class="stage-col">
+        <div class="sel-bar" ${state.selected ? '' : 'hidden'}>
+          <button class="btn" data-act="bring" data-front="1">맨 앞</button>
+          <button class="btn" data-act="bring" data-front="0">맨 뒤</button>
+          <button class="btn" data-act="straight">수평</button>
+          <button class="btn btn-danger" data-act="unplace">보드에서 빼기</button>
+        </div>
+        <div class="stage">${boardHtml(o)}</div>
+      </div>
+      <aside class="dock ref-dock">
+        <div class="ref-box" data-drop="ref">
+          ${o.refBlob
+            ? `<img alt="레퍼런스" src="${refUrl(o)}">`
+            : `<div class="ref-empty"><strong>레퍼런스</strong>입을 때의 무드 사진을<br>크게 붙여 두세요</div>`}
+          <div class="ref-actions">
+            <button class="btn" data-act="add-ref">올리기</button>
+            ${o.refBlob ? '<button class="btn" data-act="clear-ref">빼기</button>' : ''}
+          </div>
+        </div>
+        <label class="memo"><span>메모</span><textarea data-field="memo" placeholder="실루엣, 소재, 입을 날"></textarea></label>
+        <input type="file" accept="image/*" hidden data-file="ref">
+      </aside>
+    </div>
+    <div class="mobile-bar">
+      <button class="btn" data-act="sheet" data-value="wardrobe" aria-pressed="${sheet === 'wardrobe' ? 'true' : 'false'}">옷장</button>
+      <button class="btn" data-act="sheet" data-value="ref" aria-pressed="${sheet === 'ref' ? 'true' : 'false'}">레퍼런스</button>
+    </div>
+  </div>`;
+}
+
+function shell() {
+  const tabs = [
+    ['wardrobe', '옷장'],
+    ['looks', '코디'],
+    ['folders', '컬렉션'],
+  ];
+  let main = '';
+  if (state.editingId) main = viewEditor();
+  else if (state.tab === 'looks') main = viewLooks();
+  else if (state.tab === 'folders') main = state.folderId ? viewFolder() : viewFolders();
+  else main = viewWardrobe();
+  return `<div class="shell">
+    <header class="top">
+      <div class="brand"><span class="brand-en">Atelier</span><span class="brand-ko">옷결</span></div>
+      <nav class="tabs" aria-label="주요">
+        ${tabs.map(([id, label]) => `<button data-act="tab" data-value="${id}" aria-selected="${!state.editingId && state.tab === id ? 'true' : 'false'}">${label}</button>`).join('')}
+      </nav>
+      <button class="icon-btn" data-act="theme" aria-label="라이트와 다크 전환">
+        <span class="icon-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></svg></span>
+        <span class="icon-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg></span>
+      </button>
+    </header>
+    <div class="job" ${state.job ? '' : 'hidden'}><span class="spinner" aria-hidden="true"></span><span class="job-text">${esc(state.job)}</span></div>
+    <div class="shell-main">${main}</div>
+    ${modalHtml()}
+  </div>`;
+}
+
+function fitBoard() {
+  const stage = document.querySelector('.stage');
+  const board = document.querySelector('.board');
+  if (!stage || !board) return;
+  const pad = window.innerWidth < 960 ? 12 : 22;
+  const aw = stage.clientWidth - pad * 2;
+  const ah = stage.clientHeight - pad * 2;
+  if (aw < 48 || ah < 64) return;
+  let w = aw;
+  let h = w * 4 / 3;
+  if (h > ah) { h = ah; w = h * 3 / 4; }
+  board.style.width = Math.floor(w) + 'px';
+  board.style.height = Math.floor(h) + 'px';
+}
+function observeStage() {
+  stageObserver?.disconnect();
+  const stage = document.querySelector('.stage');
+  if (!stage) return;
+  stageObserver = new ResizeObserver(() => fitBoard());
+  stageObserver.observe(stage);
+  fitBoard();
+}
+function hydrate() {
+  const o = currentOutfit();
+  if (!o) return;
+  const title = document.querySelector('[data-field="title"]');
+  const memo = document.querySelector('[data-field="memo"]');
+  if (title) title.value = o.title || '';
+  if (memo) memo.value = o.memo || '';
+  const prompt = document.querySelector('.modal input[name="value"]');
+  if (prompt) {
+    prompt.focus();
+    prompt.select();
+  }
+}
+function render() {
+  if (state.drag) { state.renderQueued = true; return; }
+  const active = document.activeElement;
+  const field = active?.dataset?.field || '';
+  const caret = field ? active.selectionStart : null;
+  const scrolls = [...document.querySelectorAll('[data-scroll]')].map((el) => [el.dataset.scroll, el.scrollTop]);
+  $app().innerHTML = shell();
+  hydrate();
+  if (field) {
+    const next = document.querySelector(`[data-field="${field}"]`);
+    if (next) {
+      next.focus();
+      if (caret != null) {
+        try { next.setSelectionRange(caret, caret); } catch (e) {}
+      }
+    }
+  }
+  for (const [id, top] of scrolls) {
+    const el = document.querySelector(`[data-scroll="${id}"]`);
+    if (el) el.scrollTop = top;
+  }
+  observeStage();
+  paintAllThumbs();
+  requestAnimationFrame(() => {
+    fitBoard();
+    requestAnimationFrame(fitBoard);
+  });
+}
+
+function setJob(text) {
+  state.job = text || '';
+  const wrap = document.querySelector('.job');
+  const label = document.querySelector('.job-text');
+  if (!wrap || !label) {
+    if (text) render();
+    return;
+  }
+  wrap.hidden = !text;
+  label.textContent = text || '';
+}
+
+/* ---------- add clothes / reference ---------- */
+const queue = [];
+let pumping = false;
+async function onAddFiles(fileList, { place = false } = {}) {
+  const files = [...fileList].filter((f) => f.type.startsWith('image/'));
+  if (!files.length) { toast('이미지 파일을 넣어 주세요'); return; }
+  let category = state.cat !== 'all' ? state.cat : '';
+  if (!category) {
+    category = await askCategory('top', 'add');
+    if (!category) return;
+  }
+  for (const file of files) queue.push({ file, category, place });
+  pump();
+}
+async function pump() {
+  if (pumping) return;
+  pumping = true;
+  while (queue.length) {
+    const job = queue.shift();
+    const left = queue.length;
+    try {
+      await processOne(job, left);
+    } catch (err) {
+      console.error(err);
+      toast('사진을 추가하지 못했어요');
+    }
+  }
+  setJob('');
+  pumping = false;
+}
+async function processOne(job, left) {
+  setJob(left ? `배경을 지우는 중 · 남은 ${left}장` : '배경을 지우는 중');
+  const { blob, mode } = await cutoutFile(job.file, (msg) => setJob(left ? `${msg} · 남은 ${left}장` : msg));
+  const bmp = await createImageBitmap(blob);
+  const item = {
+    id: uid(),
+    category: job.category,
+    createdAt: Date.now(),
+    blob,
+    w: bmp.width,
+    h: bmp.height,
+  };
+  bmp.close?.();
+  await idbPut('items', item);
+  state.items.unshift(item);
+  ensureImage(item.id);
+  if (mode === 'original') toast('배경을 나누지 못해 원본을 저장했어요');
+  else if (mode === 'local') toast('빠른 누끼로 저장했어요');
+  else toast('옷을 추가했어요');
+  if (job.place && state.editingId) placeItem(item);
+  else render();
+}
+async function onAddRef(file) {
+  const o = currentOutfit();
+  if (!o || !file) return;
+  const canvas = await fileToCanvas(file, 1800);
+  o.refBlob = await canvasToBlob(canvas, 'image/jpeg', 0.88);
+  scheduleSave(o, { bake: false });
+  render();
+}
+
+/* ---------- dialogs & mutations ---------- */
+function askCategory(current, purpose) {
+  return new Promise((resolve) => {
+    state.modal = { type: 'category', current, purpose, resolve };
+    render();
+  });
+}
+function askConfirm(title, body, okLabel) {
+  return new Promise((resolve) => {
+    state.modal = { type: 'confirm', title, body, okLabel, resolve };
+    render();
+  });
+}
+function askText(title, value, okLabel) {
+  return new Promise((resolve) => {
+    state.modal = { type: 'prompt', title, value, okLabel, resolve };
+    render();
+  });
+}
+function closeModal(result) {
+  const resolve = state.modal?.resolve;
+  state.modal = null;
+  render();
+  if (resolve) resolve(result);
+}
+
+async function recategorize(id) {
+  const item = itemById(id);
+  if (!item) return;
+  const next = await askCategory(item.category, 'edit');
+  if (!next || next === item.category) return;
+  item.category = next;
+  await idbPut('items', item);
+  toast(`카테고리를 ${catOf(next)}로 바꿨어요`);
+  render();
+}
+async function deleteItem(id) {
+  const item = itemById(id);
+  if (!item) return;
+  const used = state.outfits.filter((o) => (o.items || []).some((p) => p.itemId === id));
+  const ok = await askConfirm('이 옷을 삭제할까요?', used.length ? `코디 ${used.length}벌에서도 함께 빠집니다.` : '옷장에서만 지웁니다.', '삭제');
+  if (!ok) return;
+  await idbDel('items', id);
+  const url = itemUrls.get(id);
+  if (url) URL.revokeObjectURL(url);
+  itemUrls.delete(id);
+  imageCache.delete(id);
+  state.items = state.items.filter((it) => it.id !== id);
+  for (const o of used) {
+    o.items = o.items.filter((p) => p.itemId !== id);
+    o.updatedAt = Date.now();
+    await persistOutfit(o, { bake: true });
+  }
+  render();
+}
+async function newOutfit() {
+  const o = {
+    id: uid(), title: '', season: '', memo: '', refBlob: null,
+    items: [], thumbBlob: null, createdAt: Date.now(), updatedAt: Date.now(),
+  };
+  state.outfits.unshift(o);
+  await idbPut('outfits', {
+    id: o.id, title: '', season: '', memo: '', refBlob: null,
+    items: [], thumbBlob: null, createdAt: o.createdAt, updatedAt: o.updatedAt,
+  });
+  state.editingId = o.id;
+  state.selected = null;
+  state.sheet = null;
+  state.savedLabel = '저장됨';
+  state.tab = 'looks';
+  render();
+}
+async function closeEditor() {
+  const o = currentOutfit();
+  state.editingId = null;
+  state.selected = null;
+  state.sheet = null;
+  state.tab = 'looks';
+  state.savedLabel = '';
+  if (o) {
+    clearTimeout(saveTimers.get(o.id));
+    await persistOutfit(o, { bake: true });
+  }
+  render();
+}
+async function deleteOutfit(id) {
+  const o = outfitById(id);
+  if (!o) return;
+  const ok = await askConfirm('이 코디를 삭제할까요?', '옷장에 있는 옷은 그대로 남아요.', '삭제');
+  if (!ok) return;
+  await idbDel('outfits', id);
+  state.outfits = state.outfits.filter((x) => x.id !== id);
+  for (const c of state.collections) {
+    if ((c.outfitIds || []).includes(id)) {
+      c.outfitIds = c.outfitIds.filter((x) => x !== id);
+      await idbPut('collections', c);
+    }
+  }
+  if (state.editingId === id) state.editingId = null;
+  render();
+}
+async function newFolder(presetOutfitId) {
+  const title = await askText('새 컬렉션', '', '만들기');
+  if (title == null) return;
+  const name = title.trim() || '이름 없는 컬렉션';
+  const col = { id: uid(), title: name, outfitIds: [], createdAt: Date.now() };
+  if (presetOutfitId) {
+    await assignOutfitToFolder(presetOutfitId, col.id, col);
+  }
+  state.collections.unshift(col);
+  await idbPut('collections', col);
+  state.modal = null;
+  render();
+}
+async function assignOutfitToFolder(outfitId, folderId, pendingCol) {
+  for (const c of state.collections) {
+    const had = (c.outfitIds || []).includes(outfitId);
+    c.outfitIds = (c.outfitIds || []).filter((id) => id !== outfitId);
+    if (had) await idbPut('collections', c);
+  }
+  const target = pendingCol || state.collections.find((c) => c.id === folderId);
+  if (!target) return;
+  target.outfitIds = [outfitId, ...(target.outfitIds || []).filter((id) => id !== outfitId)];
+  if (!pendingCol) await idbPut('collections', target);
+}
+async function commitPicks() {
+  const m = state.modal;
+  if (!m || m.type !== 'pick-outfits') return;
+  const col = state.collections.find((c) => c.id === m.folderId);
+  if (!col) { state.modal = null; render(); return; }
+  const next = new Set(m.ids || []);
+  const prev = new Set(col.outfitIds || []);
+  for (const id of prev) if (!next.has(id)) {
+    col.outfitIds = col.outfitIds.filter((x) => x !== id);
+  }
+  for (const id of next) await assignOutfitToFolder(id, col.id);
+  col.outfitIds = [...next];
+  await idbPut('collections', col);
+  state.modal = null;
+  render();
+}
+
+/* ---------- events ---------- */
+function startDrag(e, board) {
+  const handle = e.target.closest?.('[data-handle]');
+  const piece = e.target.closest?.('.piece');
+  if (!piece) {
+    if (state.selected) {
+      state.selected = null;
+      render();
+    }
+    return;
+  }
+  e.preventDefault();
+  const pid = piece.dataset.pid;
+  const p = currentOutfit()?.items?.find((it) => it.pid === pid);
+  if (!p) return;
+  state.selected = pid;
+  piece.style.zIndex = '1000';
+  state.drag = {
+    pid,
+    handle: handle?.dataset?.handle || 'move',
+    x: e.clientX,
+    y: e.clientY,
+    orig: { x: p.x, y: p.y, s: p.s, r: p.r || 0 },
+    rect: board.getBoundingClientRect(),
+  };
+  board.setPointerCapture?.(e.pointerId);
+  document.querySelectorAll('.piece').forEach((el) => el.classList.toggle('selected', el.dataset.pid === pid));
+  const bar = document.querySelector('.sel-bar');
+  if (bar) bar.hidden = false;
+}
+function endDrag() {
+  if (!state.drag) return;
+  const drag = state.drag;
+  state.drag = null;
+  const o = currentOutfit();
+  const p = o?.items?.find((it) => it.pid === drag.pid);
+  const moved = p && (p.x !== drag.orig.x || p.y !== drag.orig.y || p.s !== drag.orig.s || (p.r || 0) !== (drag.orig.r || 0));
+  if (o && moved) scheduleSave(o, { bake: true });
+  if (state.renderQueued) {
+    state.renderQueued = false;
+    render();
+  }
+}
+
+window.addEventListener('click', (e) => {
+  const el = e.target?.closest?.('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'modal-cancel' && e.target === el) { closeModal(null); return; }
+  if (act === 'modal-close' && e.target !== el && !e.target.closest('.modal') && el.classList.contains('modal-back')) {
+    state.modal = null; render(); return;
+  }
+  if (el.classList.contains('modal-back')) return;
+  handleAction(act, el, e);
+}, true);
+document.addEventListener('submit', (e) => {
+  const form = e.target.closest?.('[data-act="prompt-submit"]');
+  if (!form) return;
+  e.preventDefault();
+  const value = new FormData(form).get('value');
+  closeModal(String(value ?? ''));
+});
+document.addEventListener('input', (e) => {
+  const field = e.target.dataset?.field;
+  const o = currentOutfit();
+  if (!o || !field) return;
+  if (field === 'title') o.title = e.target.value;
+  if (field === 'memo') o.memo = e.target.value;
+  scheduleSave(o, { bake: false });
+});
+document.addEventListener('change', (e) => {
+  const kind = e.target?.dataset?.file;
+  if (!kind) return;
+  const files = [...(e.target.files || [])];
+  e.target.value = '';
+  if (kind === 'clothes') onAddFiles(files, { place: !!state.editingId });
+  if (kind === 'ref' && files[0]) onAddRef(files[0]);
+});
+document.addEventListener('pointerdown', (e) => {
+  if (e.button != null && e.button !== 0) return;
+  const board = e.target.closest?.('.board');
+  if (!board || !state.editingId) return;
+  startDrag(e, board);
+});
+document.addEventListener('pointermove', (e) => {
+  if (!state.drag) return;
+  e.preventDefault();
+  applyDrag(e);
+});
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+document.addEventListener('wheel', (e) => {
+  if (!state.editingId) return;
+  if (e.ctrlKey || e.metaKey) e.preventDefault();
+}, { passive: false });
+document.addEventListener('touchmove', (e) => {
+  if (!state.editingId) return;
+  if (e.touches.length > 1 && e.target.closest?.('.board, .stage')) e.preventDefault();
+}, { passive: false });
+['gesturestart', 'gesturechange', 'gestureend'].forEach((type) => {
+  document.addEventListener(type, (e) => {
+    if (state.editingId && e.target.closest?.('.stage-col')) e.preventDefault();
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (state.modal) { closeModal(null); return; }
+    if (state.selected && state.editingId) { state.selected = null; render(); return; }
+  }
+  const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+  if (typing) return;
+  if ((e.key === 'Backspace' || e.key === 'Delete') && state.editingId && state.selected) {
+    e.preventDefault();
+    removeSelected();
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v') {
+    /* paste event handles images */
+  }
+});
+document.addEventListener('paste', (e) => {
+  const bag = e.clipboardData;
+  if (!bag) return;
+  const files = [];
+  if (bag.files?.length) {
+    for (const f of bag.files) if (f.type.startsWith('image/')) files.push(f);
+  }
+  if (!files.length && bag.items) {
+    for (const it of bag.items) {
+      if (it.type.startsWith('image/')) {
+        const f = it.getAsFile();
+        if (f) files.push(f);
+      }
+    }
+  }
+  if (!files.length) return;
+  e.preventDefault();
+  onAddFiles(files, { place: !!state.editingId });
+});
+document.addEventListener('dragover', (e) => {
+  if ([...e.dataTransfer?.types || []].includes('Files')) e.preventDefault();
+});
+document.addEventListener('drop', (e) => {
+  const files = [...(e.dataTransfer?.files || [])].filter((f) => f.type.startsWith('image/'));
+  if (!files.length) return;
+  e.preventDefault();
+  if (e.target.closest?.('[data-drop="ref"]')) { onAddRef(files[0]); return; }
+  onAddFiles(files, { place: !!state.editingId });
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    const o = currentOutfit();
+    if (o) persistOutfit(o, { bake: true }).catch(() => {});
+  }
+});
+
+async function handleAction(act, el) {
+  if (act === 'tab') {
+    if (state.editingId) {
+      const o = currentOutfit();
+      state.editingId = null;
+      state.selected = null;
+      state.sheet = null;
+      if (o) {
+        clearTimeout(saveTimers.get(o.id));
+        await persistOutfit(o, { bake: true });
+      }
+    }
+    state.tab = el.dataset.value;
+    state.folderId = null;
+    state.modal = null;
+    render();
+    return;
+  }
+  if (act === 'theme') {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = state.theme;
+    try { localStorage.setItem('atelier-theme', state.theme); } catch (e) {}
+    return;
+  }
+  if (act === 'chip') {
+    if (el.dataset.group === 'cat') state.cat = el.dataset.value;
+    if (el.dataset.group === 'season') state.season = el.dataset.value;
+    render();
+    return;
+  }
+  if (act === 'add-clothes') { document.querySelector('[data-file="clothes"]')?.click(); return; }
+  if (act === 'preview') { state.modal = { type: 'preview', itemId: el.dataset.id }; render(); return; }
+  if (act === 'recat') { await recategorize(el.dataset.id); return; }
+  if (act === 'del-item') { await deleteItem(el.dataset.id); return; }
+  if (act === 'pick-cat') { closeModal(el.dataset.value); return; }
+  if (act === 'modal-yes') { closeModal(true); return; }
+  if (act === 'modal-no') { closeModal(null); return; }
+  if (act === 'modal-close') { state.modal = null; render(); return; }
+  if (act === 'new-outfit') { await newOutfit(); return; }
+  if (act === 'open-outfit') {
+    state.editingId = el.dataset.id;
+    state.selected = null;
+    state.sheet = null;
+    state.savedLabel = '';
+    render();
+    return;
+  }
+  if (act === 'close-editor') { await closeEditor(); return; }
+  if (act === 'season') {
+    const o = currentOutfit();
+    if (!o) return;
+    o.season = el.dataset.value || '';
+    scheduleSave(o, { bake: false });
+    render();
+    return;
+  }
+  if (act === 'sheet') {
+    state.sheet = state.sheet === el.dataset.value ? null : el.dataset.value;
+    render();
+    return;
+  }
+  if (act === 'place') { placeItem(itemById(el.dataset.id)); return; }
+  if (act === 'bring') { orderSelected(el.dataset.front === '1'); return; }
+  if (act === 'straight') { straighten(); return; }
+  if (act === 'unplace') { removeSelected(); return; }
+  if (act === 'add-ref') { document.querySelector('[data-file="ref"]')?.click(); return; }
+  if (act === 'clear-ref') {
+    const o = currentOutfit();
+    if (!o) return;
+    o.refBlob = null;
+    scheduleSave(o, { bake: false });
+    render();
+    return;
+  }
+  if (act === 'outfit-menu') {
+    state.modal = { type: 'outfit-menu', outfitId: el.dataset.id };
+    render();
+    return;
+  }
+  if (act === 'del-outfit') { await deleteOutfit(el.dataset.id); return; }
+  if (act === 'ask-folder-for-outfit') {
+    state.modal = { type: 'pick-folder', outfitId: el.dataset.id };
+    render();
+    return;
+  }
+  if (act === 'move-to-folder') {
+    await assignOutfitToFolder(el.dataset.id, el.dataset.folder);
+    state.modal = null;
+    toast('컬렉션에 담았어요');
+    render();
+    return;
+  }
+  if (act === 'new-folder-for') { await newFolder(el.dataset.id); return; }
+  if (act === 'new-folder') { await newFolder(null); return; }
+  if (act === 'open-folder') { state.folderId = el.dataset.id; render(); return; }
+  if (act === 'back-folders') { state.folderId = null; render(); return; }
+  if (act === 'rename-folder') {
+    const col = state.collections.find((c) => c.id === el.dataset.id);
+    if (!col) return;
+    const title = await askText('컬렉션 이름', col.title, '저장');
+    if (title == null) return;
+    col.title = title.trim() || col.title;
+    await idbPut('collections', col);
+    render();
+    return;
+  }
+  if (act === 'del-folder') {
+    const col = state.collections.find((c) => c.id === el.dataset.id);
+    if (!col) return;
+    const ok = await askConfirm('컬렉션을 삭제할까요?', '안의 코디는 지우지 않고 폴더만 없앱니다.', '삭제');
+    if (!ok) return;
+    await idbDel('collections', col.id);
+    state.collections = state.collections.filter((c) => c.id !== col.id);
+    state.folderId = null;
+    render();
+    return;
+  }
+  if (act === 'add-outfits') {
+    const col = state.collections.find((c) => c.id === el.dataset.id);
+    if (!col) return;
+    state.modal = { type: 'pick-outfits', folderId: col.id, ids: [...(col.outfitIds || [])] };
+    render();
+    return;
+  }
+  if (act === 'toggle-outfit-pick') {
+    if (state.modal?.type !== 'pick-outfits') return;
+    const id = el.dataset.id;
+    const ids = new Set(state.modal.ids || []);
+    if (ids.has(id)) ids.delete(id); else ids.add(id);
+    state.modal.ids = [...ids];
+    render();
+    return;
+  }
+  if (act === 'commit-outfit-picks') { await commitPicks(); return; }
+  if (act === 'remove-from-folder') {
+    const col = state.collections.find((c) => c.id === state.folderId);
+    if (!col) return;
+    col.outfitIds = (col.outfitIds || []).filter((id) => id !== el.dataset.id);
+    await idbPut('collections', col);
+    toast('컬렉션에서 뺐어요');
+    render();
+  }
+}
+
+async function boot() {
+  $app().innerHTML = '<div class="shell"><p class="empty"><h2 class="serif">옷결</h2><p>옷장을 열고 있어요</p></p></div>';
+  db = await openDB();
+  state.items = await idbAll('items');
+  state.outfits = await idbAll('outfits');
+  state.collections = await idbAll('collections');
+  state.items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  state.outfits.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  state.collections.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  for (const o of state.outfits) {
+    o.items = placementRecord(o.items || []);
+    for (const p of o.items) ensureImage(p.itemId);
+  }
+  render();
+}
+boot().catch((err) => {
+  console.error(err);
+  $app().innerHTML = '<div class="empty"><h2>옷장을 열지 못했어요</h2><p>이 브라우저의 저장소를 사용할 수 없어요.</p></div>';
+});
+</script>
+</body>
+</html>
