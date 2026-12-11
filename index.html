@@ -1597,7 +1597,7 @@ function modalHtml() {
     return `<div class="modal-back" data-act="modal-close">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sync-title">
         <h2 id="sync-title">동기화 저장소</h2>
-        <p class="sync-note">이 주소를 연 노트북과 폰은 같은 옷장을 씁니다. 사진을 올리면 다른 기기에서도 보입니다.</p>
+        <p class="sync-note">노트북과 폰이 같은 옷장을 씁니다. 사진을 올리면 다른 기기에서도 보입니다.</p>
         <p class="sync-status">${esc(state.syncStatus || '자동 동기화')}${when ? ' · ' + esc(when) : ''}</p>
         <div class="modal-actions">
           <button class="btn" data-act="modal-close">닫기</button>
@@ -2417,11 +2417,32 @@ async function handleAction(act, el) {
   }
 }
 
-/* ---------- sync storage ---------- */
-const SYNC_EDIT = 'okgyeol-sync-edit-e6821d8e';
-const SYNC_MANIFEST = 'okgyeolm-e6821d8e032465da';
+/* ---------- sync storage (Supabase) ---------- */
+const SB_URL = 'https://eewfcoxootskfnfksvhd.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVld2Zjb3hvb3Rza2ZuZmtzdmhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMDcyNzYsImV4cCI6MjExMjU4MzI3Nn0.cfMKWEM3ouN_YvjxZJwS7lqOP0bfSBvdSKPOnuYXaOE';
+const SB_BUCKET = 'muse';
 const sync = { applying: false, busy: false, again: false };
 let syncTimer = 0;
+
+function sbHeaders(extra) {
+  return Object.assign({
+    apikey: SB_KEY,
+    Authorization: 'Bearer ' + SB_KEY,
+  }, extra || {});
+}
+async function sbFetch(path, opts) {
+  const res = await fetch(SB_URL + path, Object.assign({}, opts, {
+    headers: sbHeaders((opts && opts.headers) || {}),
+  }));
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(body || ('동기화 요청 실패 (' + res.status + ')'));
+  }
+  if (res.status === 204) return null;
+  const ct = res.headers.get('content-type') || '';
+  if (ct.includes('application/json')) return res.json();
+  return res.blob();
+}
 
 function markDirty() {
   if (sync.applying) return;
@@ -2456,110 +2477,7 @@ async function clearTombstone(store, id) {
   await writeTombs(tombs);
 }
 function stampOf(row) {
-  return row?.updatedAt || row?.createdAt || 0;
-}
-function blobToB64(blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-}
-function b64ToBlob(b64, type) {
-  const clean = String(b64 || '').replace(/\s/g, '');
-  const slice = 65536;
-  const parts = [];
-  for (let i = 0; i < clean.length; i += slice) {
-    const bin = atob(clean.slice(i, i + slice));
-    const bytes = new Uint8Array(bin.length);
-    for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
-    parts.push(bytes);
-  }
-  return new Blob(parts, { type: type || 'application/octet-stream' });
-}
-function textToB64(text) {
-  const bytes = new TextEncoder().encode(text);
-  let bin = '';
-  bytes.forEach((b) => { bin += String.fromCharCode(b); });
-  return btoa(bin);
-}
-function b64ToText(b64) {
-  const clean = String(b64 || '').replace(/\s/g, '');
-  const bin = atob(clean);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
-function syncName(prefix, id) {
-  return (prefix + String(id).replace(/[^a-zA-Z0-9]/g, '')).toLowerCase().slice(0, 48);
-}
-async function readDoc(name) {
-  let lastErr = null;
-  for (let attempt = 0; attempt < 4; attempt++) {
-    try {
-      const res = await fetch('https://rentry.co/' + name + '?t=' + Date.now(), { cache: 'no-store' });
-      if (res.status === 404) return null;
-      if (!res.ok) throw new Error('동기화 저장소를 읽지 못했어요');
-      const html = await res.text();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const clip = doc.querySelector('article .clippy') || doc.querySelector('.clippy');
-      if (clip?.hasAttribute('value')) return clip.getAttribute('value').replace(/\n$/, '');
-      const code = doc.querySelector('article td.code pre') || doc.querySelector('td.code pre') || doc.querySelector('article code');
-      if (!code) throw new Error('동기화 내용을 읽지 못했어요');
-      return code.textContent.replace(/\n$/, '');
-    } catch (err) {
-      lastErr = err;
-      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
-    }
-  }
-  throw lastErr || new Error('동기화 저장소를 읽지 못했어요');
-}
-async function postRentry(path, fields) {
-  let last = {};
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const res = await fetch('https://rentry.co' + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(fields),
-    });
-    last = await res.json().catch(() => ({}));
-    const status = String(last.status || '');
-    const errors = String(last.errors || '');
-    if (status === '200' || status === '404' || errors.includes('already in use')) return last;
-    await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
-  }
-  return last;
-}
-async function writeDoc(name, text) {
-  const payload = '```\n' + text + '\n```';
-  const editResult = await postRentry('/api/edit/' + name, { edit_code: SYNC_EDIT, text: payload });
-  if (String(editResult.status) === '200') return;
-  const createResult = await postRentry('/api/new', { url: name, edit_code: SYNC_EDIT, text: payload });
-  if (String(createResult.status) === '200') return;
-  const retryResult = await postRentry('/api/edit/' + name, { edit_code: SYNC_EDIT, text: payload });
-  if (String(retryResult.status) !== '200') throw new Error('동기화 저장소에 쓰지 못했어요');
-}
-async function writeChunks(base, text) {
-  const size = 140000;
-  const count = Math.max(1, Math.ceil(text.length / size));
-  for (let i = 0; i < count; i++) await writeDoc(base + 'c' + i, text.slice(i * size, (i + 1) * size));
-  await writeDoc(base, JSON.stringify({ count }));
-}
-async function readChunks(base) {
-  const head = await readDoc(base);
-  if (!head) return null;
-  let meta;
-  try { meta = JSON.parse(head); } catch (e) { return null; }
-  if (!meta?.count) return null;
-  let text = '';
-  for (let i = 0; i < meta.count; i++) {
-    if (i) await new Promise((r) => setTimeout(r, 120));
-    const part = await readDoc(base + 'c' + i);
-    if (part == null) throw new Error('사진 조각을 받지 못했어요');
-    text += part;
-  }
-  return text;
+  return row?.updatedAt || row?.createdAt || row?.updated_at || row?.created_at || 0;
 }
 async function shrinkBlob(blob) {
   if (!blob || blob.size < 240000) return blob;
@@ -2582,26 +2500,75 @@ async function shrinkBlob(blob) {
     return blob;
   }
 }
-async function readBinJson() {
-  const text = await readChunks(SYNC_MANIFEST);
-  if (!text) return null;
-  return JSON.parse(text);
+function mediaPath(kind, id) {
+  return kind + '/' + encodeURIComponent(String(id));
 }
-async function readItemBlob(id, type) {
-  const b64 = await readChunks(syncName('i', id));
-  if (!b64) return null;
-  return b64ToBlob(b64.replace(/\s/g, ''), type || 'image/png');
+async function uploadMedia(kind, id, blob) {
+  if (!blob) return;
+  const path = mediaPath(kind, id);
+  const res = await fetch(SB_URL + '/storage/v1/object/' + SB_BUCKET + '/' + path, {
+    method: 'POST',
+    headers: sbHeaders({
+      'Content-Type': blob.type || 'application/octet-stream',
+      'x-upsert': 'true',
+    }),
+    body: blob,
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(body || '사진을 올리지 못했어요');
+  }
 }
-async function writeItemBlob(id, blob) {
-  await writeChunks(syncName('i', id), await blobToB64(blob));
+async function downloadMedia(kind, id) {
+  const path = mediaPath(kind, id);
+  const res = await fetch(SB_URL + '/storage/v1/object/public/' + SB_BUCKET + '/' + path + '?t=' + Date.now(), {
+    cache: 'no-store',
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('사진을 받지 못했어요');
+  return res.blob();
 }
-async function writeRefBlob(id, blob) {
-  await writeChunks(syncName('r', id), await blobToB64(blob));
-}
-async function readRefBlob(id, type) {
-  const b64 = await readChunks(syncName('r', id));
-  if (!b64) return null;
-  return b64ToBlob(b64.replace(/\s/g, ''), type || 'image/jpeg');
+async function readRemoteBundle() {
+  const [items, outfits, collections, deletions] = await Promise.all([
+    sbFetch('/rest/v1/closet_items?select=*', { headers: { Accept: 'application/json' } }),
+    sbFetch('/rest/v1/closet_outfits?select=*', { headers: { Accept: 'application/json' } }),
+    sbFetch('/rest/v1/closet_collections?select=*', { headers: { Accept: 'application/json' } }),
+    sbFetch('/rest/v1/closet_deletions?select=*', { headers: { Accept: 'application/json' } }),
+  ]);
+  const deleted = { items: {}, outfits: {}, collections: {} };
+  for (const row of deletions || []) {
+    if (deleted[row.store]) deleted[row.store][row.id] = row.deleted_at || 0;
+  }
+  return {
+    items: (items || []).map((row) => ({
+      id: row.id,
+      category: row.category,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      w: row.w,
+      h: row.h,
+      type: row.mime || 'image/png',
+    })),
+    outfits: (outfits || []).map((row) => ({
+      id: row.id,
+      title: row.title || '',
+      season: row.season || '',
+      memo: row.memo || '',
+      items: row.items || [],
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      hasRef: !!row.has_ref,
+      refType: row.ref_mime || 'image/jpeg',
+    })),
+    collections: (collections || []).map((row) => ({
+      id: row.id,
+      title: row.title || '',
+      outfitIds: row.outfit_ids || [],
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    })),
+    deleted,
+  };
 }
 function forgetItemMedia(id) {
   const url = itemUrls.get(id);
@@ -2630,7 +2597,7 @@ async function applyRemote(remote) {
       const local = itemMap.get(row.id);
       if (local && stampOf(local) >= stampOf(row)) continue;
       try {
-        const blob = await readItemBlob(row.id, row.type || 'image/png');
+        const blob = await downloadMedia('items', row.id);
         if (!blob) { missed += 1; continue; }
         const item = {
           id: row.id,
@@ -2665,7 +2632,7 @@ async function applyRemote(remote) {
       if (local && stampOf(local) >= stampOf(row)) continue;
       let refBlob = null;
       if (row.hasRef) {
-        refBlob = await readRefBlob(row.id, row.refType || 'image/jpeg');
+        try { refBlob = await downloadMedia('refs', row.id); } catch (e) { console.warn(e); }
       }
       await idbPut('outfits', {
         id: row.id,
@@ -2708,12 +2675,32 @@ async function applyRemote(remote) {
   }
   return missed;
 }
+async function upsertRows(table, rows) {
+  if (!rows.length) return;
+  await sbFetch('/rest/v1/' + table, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates,return=minimal',
+    },
+    body: JSON.stringify(rows),
+  });
+}
+async function upsertDeletions(deleted) {
+  const rows = [];
+  for (const store of ['items', 'outfits', 'collections']) {
+    for (const [id, at] of Object.entries(deleted[store] || {})) {
+      rows.push({ store, id, deleted_at: at });
+    }
+  }
+  await upsertRows('closet_deletions', rows);
+}
 async function pushLocal() {
   const tombs = await readTombs();
   const items = await idbAll('items');
   const outfits = await idbAll('outfits');
   const collections = await idbAll('collections');
-  const remote = (await readBinJson()) || { items: [], outfits: [], collections: [], deleted: {} };
+  const remote = await readRemoteBundle();
 
   for (const item of items) {
     if ((tombs.items[item.id] || 0) >= stampOf(item)) continue;
@@ -2732,14 +2719,14 @@ async function pushLocal() {
       try { await idbPut('items', item); }
       finally { sync.applying = prev; }
     }
-    await writeItemBlob(item.id, item.blob);
+    await uploadMedia('items', item.id, item.blob);
   }
   for (const outfit of outfits) {
     if ((tombs.outfits[outfit.id] || 0) >= stampOf(outfit)) continue;
     if (!outfit.refBlob) continue;
     const remoteOutfit = (remote.outfits || []).find((row) => row.id === outfit.id);
     if (remoteOutfit && remoteOutfit.hasRef && stampOf(remoteOutfit) >= stampOf(outfit)) continue;
-    await writeRefBlob(outfit.id, outfit.refBlob);
+    await uploadMedia('refs', outfit.id, outfit.refBlob);
   }
 
   const deleted = { items: { ...tombs.items }, outfits: { ...tombs.outfits }, collections: { ...tombs.collections } };
@@ -2748,44 +2735,78 @@ async function pushLocal() {
       deleted[store][id] = Math.max(deleted[store][id] || 0, at || 0);
     });
   }
-  const manifest = {
-    version: 1,
-    savedAt: Date.now(),
-    items: items.filter((it) => !((deleted.items[it.id] || 0) >= stampOf(it))).map((it) => ({
-      id: it.id, category: it.category, createdAt: it.createdAt, updatedAt: stampOf(it),
-      w: it.w, h: it.h, type: it.blob?.type || 'image/png',
-    })),
-    outfits: outfits.filter((o) => !((deleted.outfits[o.id] || 0) >= stampOf(o))).map((o) => ({
-      id: o.id, title: o.title || '', season: o.season || '', memo: o.memo || '',
-      items: placementRecord(o.items || []), createdAt: o.createdAt, updatedAt: stampOf(o),
-      hasRef: !!o.refBlob, refType: o.refBlob?.type || 'image/jpeg',
-    })),
-    collections: collections.filter((c) => !((deleted.collections[c.id] || 0) >= stampOf(c))).map((c) => ({
-      id: c.id, title: c.title || '', outfitIds: c.outfitIds || [],
-      createdAt: c.createdAt, updatedAt: stampOf(c),
-    })),
-    deleted,
-  };
 
-  // Keep remote records that are newer and were not applied because local was mid-edit? applyRemote already ran.
-  // Preserve remote-only records that local does not have and has not deleted.
+  const itemRows = items
+    .filter((it) => !((deleted.items[it.id] || 0) >= stampOf(it)))
+    .map((it) => ({
+      id: it.id,
+      category: it.category,
+      created_at: it.createdAt || 0,
+      updated_at: stampOf(it),
+      w: it.w,
+      h: it.h,
+      mime: it.blob?.type || 'image/png',
+    }));
+  const outfitRows = outfits
+    .filter((o) => !((deleted.outfits[o.id] || 0) >= stampOf(o)))
+    .map((o) => ({
+      id: o.id,
+      title: o.title || '',
+      season: o.season || '',
+      memo: o.memo || '',
+      items: placementRecord(o.items || []),
+      created_at: o.createdAt || 0,
+      updated_at: stampOf(o),
+      has_ref: !!o.refBlob,
+      ref_mime: o.refBlob?.type || 'image/jpeg',
+    }));
+  const collectionRows = collections
+    .filter((c) => !((deleted.collections[c.id] || 0) >= stampOf(c)))
+    .map((c) => ({
+      id: c.id,
+      title: c.title || '',
+      outfit_ids: c.outfitIds || [],
+      created_at: c.createdAt || 0,
+      updated_at: stampOf(c),
+    }));
+
+  // Keep remote-only rows that local does not have and has not deleted
   for (const row of remote.items || []) {
-    if (manifest.items.some((it) => it.id === row.id)) continue;
+    if (itemRows.some((it) => it.id === row.id)) continue;
     if ((deleted.items[row.id] || 0) >= stampOf(row)) continue;
-    if (!items.some((it) => it.id === row.id)) manifest.items.push(row);
+    if (!items.some((it) => it.id === row.id)) {
+      itemRows.push({
+        id: row.id, category: row.category, created_at: row.createdAt || 0,
+        updated_at: stampOf(row), w: row.w, h: row.h, mime: row.type || 'image/png',
+      });
+    }
   }
   for (const row of remote.outfits || []) {
-    if (manifest.outfits.some((o) => o.id === row.id)) continue;
+    if (outfitRows.some((o) => o.id === row.id)) continue;
     if ((deleted.outfits[row.id] || 0) >= stampOf(row)) continue;
-    if (!outfits.some((o) => o.id === row.id)) manifest.outfits.push(row);
+    if (!outfits.some((o) => o.id === row.id)) {
+      outfitRows.push({
+        id: row.id, title: row.title || '', season: row.season || '', memo: row.memo || '',
+        items: row.items || [], created_at: row.createdAt || 0, updated_at: stampOf(row),
+        has_ref: !!row.hasRef, ref_mime: row.refType || 'image/jpeg',
+      });
+    }
   }
   for (const row of remote.collections || []) {
-    if (manifest.collections.some((c) => c.id === row.id)) continue;
+    if (collectionRows.some((c) => c.id === row.id)) continue;
     if ((deleted.collections[row.id] || 0) >= stampOf(row)) continue;
-    if (!collections.some((c) => c.id === row.id)) manifest.collections.push(row);
+    if (!collections.some((c) => c.id === row.id)) {
+      collectionRows.push({
+        id: row.id, title: row.title || '', outfit_ids: row.outfitIds || [],
+        created_at: row.createdAt || 0, updated_at: stampOf(row),
+      });
+    }
   }
 
-  await writeChunks(SYNC_MANIFEST, JSON.stringify(manifest));
+  await upsertRows('closet_items', itemRows);
+  await upsertRows('closet_outfits', outfitRows);
+  await upsertRows('closet_collections', collectionRows);
+  await upsertDeletions(deleted);
 }
 async function reloadFromDb() {
   state.items = await idbAll('items');
@@ -2809,8 +2830,8 @@ async function syncNow({ quiet = false } = {}) {
   const previousStatus = state.syncStatus;
   state.syncStatus = '동기화 중';
   try {
-    const remote = await readBinJson();
-    const missed = remote ? await applyRemote(remote) : 0;
+    const remote = await readRemoteBundle();
+    const missed = await applyRemote(remote);
     await pushLocal();
     state.syncStatus = missed ? `사진 ${missed}장을 아직 받지 못했어요` : '동기화됨';
     state.syncAt = Date.now();
