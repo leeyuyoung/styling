@@ -2468,10 +2468,15 @@ function blobToB64(blob) {
 }
 function b64ToBlob(b64, type) {
   const clean = String(b64 || '').replace(/\s/g, '');
-  const bin = atob(clean);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new Blob([bytes], { type: type || 'application/octet-stream' });
+  const slice = 65536;
+  const parts = [];
+  for (let i = 0; i < clean.length; i += slice) {
+    const bin = atob(clean.slice(i, i + slice));
+    const bytes = new Uint8Array(bin.length);
+    for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+    parts.push(bytes);
+  }
+  return new Blob(parts, { type: type || 'application/octet-stream' });
 }
 function textToB64(text) {
   const bytes = new TextEncoder().encode(text);
@@ -2490,15 +2495,25 @@ function syncName(prefix, id) {
   return (prefix + String(id).replace(/[^a-zA-Z0-9]/g, '')).toLowerCase().slice(0, 48);
 }
 async function readDoc(name) {
-  const res = await fetch('https://rentry.co/' + name + '?t=' + Date.now(), { cache: 'no-store' });
-  if (!res.ok) return null;
-  const html = await res.text();
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  const clip = doc.querySelector('article .clippy');
-  if (clip?.hasAttribute('value')) return clip.getAttribute('value').replace(/\n$/, '');
-  const code = doc.querySelector('article td.code pre') || doc.querySelector('article code');
-  if (!code) return null;
-  return code.textContent.replace(/\n$/, '');
+  let lastErr = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const res = await fetch('https://rentry.co/' + name + '?t=' + Date.now(), { cache: 'no-store' });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error('동기화 저장소를 읽지 못했어요');
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const clip = doc.querySelector('article .clippy') || doc.querySelector('.clippy');
+      if (clip?.hasAttribute('value')) return clip.getAttribute('value').replace(/\n$/, '');
+      const code = doc.querySelector('article td.code pre') || doc.querySelector('td.code pre') || doc.querySelector('article code');
+      if (!code) throw new Error('동기화 내용을 읽지 못했어요');
+      return code.textContent.replace(/\n$/, '');
+    } catch (err) {
+      lastErr = err;
+      await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+    }
+  }
+  throw lastErr || new Error('동기화 저장소를 읽지 못했어요');
 }
 async function postRentry(path, fields) {
   let last = {};
@@ -2539,11 +2554,33 @@ async function readChunks(base) {
   if (!meta?.count) return null;
   let text = '';
   for (let i = 0; i < meta.count; i++) {
+    if (i) await new Promise((r) => setTimeout(r, 120));
     const part = await readDoc(base + 'c' + i);
-    if (part == null) return null;
+    if (part == null) throw new Error('사진 조각을 받지 못했어요');
     text += part;
   }
   return text;
+}
+async function shrinkBlob(blob) {
+  if (!blob || blob.size < 240000) return blob;
+  try {
+    const bmp = await createImageBitmap(blob);
+    const scale = Math.min(1, 840 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bmp.width * scale));
+    canvas.height = Math.max(1, Math.round(bmp.height * scale));
+    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close?.();
+    let next = null;
+    try { next = await canvasToBlob(canvas, 'image/webp', 0.8); } catch (e) { next = null; }
+    if (!next || next.size >= blob.size) {
+      try { next = await canvasToBlob(canvas, 'image/png'); } catch (e) { next = null; }
+    }
+    return next && next.size < blob.size ? next : blob;
+  } catch (err) {
+    console.warn(err);
+    return blob;
+  }
 }
 async function readBinJson() {
   const text = await readChunks(SYNC_MANIFEST);
@@ -2575,6 +2612,7 @@ function forgetItemMedia(id) {
 }
 async function applyRemote(remote) {
   sync.applying = true;
+  let missed = 0;
   try {
     const tombs = await readTombs();
     for (const store of ['items', 'outfits', 'collections']) {
@@ -2591,19 +2629,24 @@ async function applyRemote(remote) {
       if (deletedAt >= stampOf(row)) continue;
       const local = itemMap.get(row.id);
       if (local && stampOf(local) >= stampOf(row)) continue;
-      const blob = await readItemBlob(row.id, row.type || 'image/png');
-      if (!blob) continue;
-      const item = {
-        id: row.id,
-        category: row.category,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt || row.createdAt,
-        w: row.w,
-        h: row.h,
-        blob,
-      };
-      await idbPut('items', item);
-      forgetItemMedia(item.id);
+      try {
+        const blob = await readItemBlob(row.id, row.type || 'image/png');
+        if (!blob) { missed += 1; continue; }
+        const item = {
+          id: row.id,
+          category: row.category,
+          createdAt: row.createdAt,
+          updatedAt: row.updatedAt || row.createdAt,
+          w: row.w,
+          h: row.h,
+          blob,
+        };
+        await idbPut('items', item);
+        forgetItemMedia(item.id);
+      } catch (err) {
+        console.warn(err);
+        missed += 1;
+      }
     }
     for (const [id, at] of Object.entries(remote.deleted?.items || {})) {
       const local = (await idbAll('items')).find((it) => it.id === id);
@@ -2663,6 +2706,7 @@ async function applyRemote(remote) {
   } finally {
     sync.applying = false;
   }
+  return missed;
 }
 async function pushLocal() {
   const tombs = await readTombs();
@@ -2675,6 +2719,19 @@ async function pushLocal() {
     if ((tombs.items[item.id] || 0) >= stampOf(item)) continue;
     const remoteItem = (remote.items || []).find((row) => row.id === item.id);
     if (remoteItem && stampOf(remoteItem) >= stampOf(item)) continue;
+    const shrunk = await shrinkBlob(item.blob);
+    if (shrunk !== item.blob) {
+      const bmp = await createImageBitmap(shrunk);
+      item.blob = shrunk;
+      item.w = bmp.width;
+      item.h = bmp.height;
+      item.updatedAt = Date.now();
+      bmp.close?.();
+      const prev = sync.applying;
+      sync.applying = true;
+      try { await idbPut('items', item); }
+      finally { sync.applying = prev; }
+    }
     await writeItemBlob(item.id, item.blob);
   }
   for (const outfit of outfits) {
@@ -2749,16 +2806,18 @@ async function reloadFromDb() {
 async function syncNow({ quiet = false } = {}) {
   if (sync.busy) { sync.again = true; return; }
   sync.busy = true;
+  const previousStatus = state.syncStatus;
   state.syncStatus = '동기화 중';
   try {
     const remote = await readBinJson();
-    if (remote) await applyRemote(remote);
+    const missed = remote ? await applyRemote(remote) : 0;
     await pushLocal();
-    state.syncStatus = '동기화됨';
+    state.syncStatus = missed ? `사진 ${missed}장을 아직 받지 못했어요` : '동기화됨';
     state.syncAt = Date.now();
     try { localStorage.setItem('atelier-sync-at', String(state.syncAt)); } catch (e) {}
     await reloadFromDb();
-    if (!quiet) toast('옷장을 동기화했어요');
+    if (missed && previousStatus !== state.syncStatus) toast(state.syncStatus);
+    else if (!missed && !quiet) toast('옷장을 동기화했어요');
     if (state.modal?.type === 'sync' || !state.drag) render();
   } catch (err) {
     console.warn(err);
