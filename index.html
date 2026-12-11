@@ -265,14 +265,20 @@
     aspect-ratio: 1;
     width: 100%;
     border: 0;
-    padding: 18px 14px;
-    display: grid;
-    place-items: center;
+    padding: 0;
+    display: block;
     position: relative;
-    background: var(--paper);
+    background: #ffffff;
     cursor: pointer;
+    overflow: hidden;
   }
-  .swatch img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .swatch img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+    background: #ffffff;
+  }
   .card-foot { display: flex; align-items: center; background: transparent; }
   .cat-label {
     flex: 1;
@@ -409,7 +415,7 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px 8px;
     }
-    .gallery.wardrobe .swatch { padding: 8px 6px; }
+    .gallery.wardrobe .swatch { padding: 0; }
     .gallery.wardrobe .cat-label { font-size: 11px; padding-top: 6px; }
     .gallery.wardrobe .card-foot .icon-btn { width: 22px; height: 22px; margin-top: 4px; }
     .folders {
@@ -520,7 +526,7 @@
     text-align: left;
   }
   .dock-item.on { outline: 1px solid var(--ink); outline-offset: 2px; }
-  .dock-item .swatch { padding: 8px; aspect-ratio: 1; background: var(--bg); }
+  .dock-item .swatch { padding: 0; aspect-ratio: 1; background: #ffffff; }
   .dock-cat {
     display: block;
     width: 100%;
