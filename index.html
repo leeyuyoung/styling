@@ -83,7 +83,18 @@
     background: var(--paper);
     border-bottom: 1px solid var(--line);
   }
-  .brand { display: flex; flex-direction: column; line-height: 1; min-width: 0; }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+  }
   .brand-en {
     font-family: var(--sans);
     font-weight: 700;
@@ -128,10 +139,14 @@
     margin: 18px 0 22px;
   }
   .check-form .btn-primary {
-    padding: 9px 14px;
+    height: 40px;
+    padding: 0 14px;
     font-size: 13px;
     line-height: 1;
     border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
   }
   .check-form input {
     flex: 1;
@@ -243,6 +258,7 @@
   .shell-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .scroll {
     --scroll-x: 22px;
+    --title-size: 26px;
     flex: 1;
     min-height: 0;
     overflow: auto;
@@ -254,20 +270,22 @@
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    padding: 26px 0 6px;
+    padding: 26px 0 14px;
   }
   .view-head > div { min-width: 0; }
   .view-head-row {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 12px;
     width: 100%;
   }
-  .view-head-row h1 { flex: 1; min-width: 0; }
+  .view-head-row h1 {
+    flex: 1;
+    min-width: 0;
+  }
   .view-head-row .btn-primary {
     margin-left: auto;
-    margin-top: 1px;
     flex-shrink: 0;
     border-radius: 4px;
   }
@@ -288,7 +306,7 @@
     color: var(--ink-soft);
     font-size: 11px;
   }
-  .view-head h1 { margin: 0; font-size: 26px; line-height: 1; letter-spacing: -0.05em; }
+  .view-head h1 { margin: 0; font-size: var(--title-size); line-height: var(--title-size); letter-spacing: -0.05em; }
   .dek { margin: 8px 0 0; color: var(--ink-soft); font-size: 13px; max-width: 46ch; }
   .btn, .btn-primary { white-space: nowrap; flex-shrink: 0; }
   .btn {
@@ -749,7 +767,7 @@
     .top { gap: 8px; padding-left: 14px; padding-right: 12px; }
     .icon-btn { width: 32px; height: 32px; }
     .view-head:has(.row-actions) { flex-direction: column; align-items: stretch; }
-    .view-head h1 { font-size: 24px; }
+    .scroll { --title-size: 24px; }
     .row-actions { justify-content: flex-start; }
     .editor-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); padding: 10px 10px 0; }
     .stage-col { grid-column: 1; grid-row: 1; }
@@ -894,6 +912,30 @@ const ANCHOR = {
   dress: [0.5, 0.48], bag: [0.74, 0.56], shoes: [0.5, 0.84], acc: [0.28, 0.3],
 };
 const BASE_SCALE = { outer: 0.48, top: 0.42, pants: 0.34, skirt: 0.36, dress: 0.5, bag: 0.28, shoes: 0.3, acc: 0.2 };
+
+const NAV_KEY = 'atelier-nav';
+const TAB_IDS = new Set(['wardrobe', 'looks', 'folders', 'checklist']);
+function saveNav() {
+  try {
+    sessionStorage.setItem(NAV_KEY, JSON.stringify({
+      tab: state.tab,
+      folderId: state.folderId,
+      cat: state.cat,
+      season: state.season,
+    }));
+  } catch (e) {}
+}
+function loadNav() {
+  try {
+    const raw = sessionStorage.getItem(NAV_KEY);
+    if (!raw) return;
+    const nav = JSON.parse(raw);
+    if (TAB_IDS.has(nav.tab)) state.tab = nav.tab;
+    if (nav.folderId === null || typeof nav.folderId === 'string') state.folderId = nav.folderId;
+    if (typeof nav.cat === 'string') state.cat = nav.cat;
+    if (typeof nav.season === 'string') state.season = nav.season;
+  } catch (e) {}
+}
 
 const state = {
   tab: 'wardrobe',
@@ -1984,7 +2026,9 @@ function shell() {
   else main = viewWardrobe();
   return `<div class="shell">
     <header class="top">
-      <div class="brand"><span class="brand-en">MUSE</span><span class="brand-ko">wardrobe</span></div>
+      <button class="brand" data-act="home" type="button" aria-label="현재 화면 새로고침">
+        <span class="brand-en">MUSE</span><span class="brand-ko">wardrobe</span>
+      </button>
       <nav class="tabs" aria-label="주요">
         ${tabs.map(([id, label]) => `<button data-act="tab" data-value="${id}" aria-selected="${!state.editingId && state.tab === id ? 'true' : 'false'}">${label}</button>`).join('')}
       </nav>
@@ -2037,6 +2081,7 @@ function hydrate() {
 }
 function render() {
   if (state.drag) { state.renderQueued = true; return; }
+  saveNav();
   const active = document.activeElement;
   const field = active?.dataset?.field || '';
   const caret = field ? active.selectionStart : null;
@@ -2443,6 +2488,18 @@ document.addEventListener('visibilitychange', () => {
 });
 
 async function handleAction(act, el) {
+  if (act === 'home') {
+    if (state.editingId) {
+      const o = currentOutfit();
+      if (o) {
+        clearTimeout(saveTimers.get(o.id));
+        await persistOutfit(o, { bake: true });
+      }
+    }
+    saveNav();
+    location.reload();
+    return;
+  }
   if (act === 'tab') {
     if (state.editingId) {
       const o = currentOutfit();
@@ -3139,6 +3196,7 @@ async function boot() {
     for (const p of o.items) ensureImage(p.itemId);
   }
   try { state.syncAt = Number(localStorage.getItem('atelier-sync-at') || 0) || 0; } catch (e) {}
+  loadNav();
   state.syncStatus = state.syncAt ? '동기화됨' : '자동 동기화';
   render();
   startSyncLoop();
