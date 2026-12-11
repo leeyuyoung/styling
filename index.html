@@ -436,27 +436,16 @@
 
   .folders { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   @media (max-width: 720px) {
-    .gallery.wardrobe,
-    .folders {
+    .gallery.wardrobe {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px 8px;
     }
     .gallery.wardrobe .swatch { padding: 8px 6px; }
     .gallery.wardrobe .cat-label { font-size: 11px; padding-top: 6px; }
     .gallery.wardrobe .card-foot .icon-btn { width: 22px; height: 22px; margin-top: 4px; }
-    .folder { padding: 6px; }
-    .folder h3 {
-      margin: 8px 1px 0;
-      font-size: 12px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .folder p {
-      font-size: 10px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .folders {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
     }
   }
   .folder {
@@ -470,7 +459,7 @@
   .folder-well {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    gap: 6px;
     background: #fff;
     border-radius: 0;
     padding: 0;
