@@ -39,6 +39,12 @@
     --ss-bg: #e5f0e6;
     --fw: #8a4b32;
     --fw-bg: #f6e6da;
+    --sf: #7a5a32;
+    --sf-bg: #f3ead8;
+    --su: #2f6d78;
+    --su-bg: #dff0f2;
+    --wi: #3d5278;
+    --wi-bg: #e4eaf4;
     --radius: 20px;
     color-scheme: light;
   }
@@ -60,6 +66,12 @@
     --ss-bg: #24352c;
     --fw: #f0c2a8;
     --fw-bg: #3a2a22;
+    --sf: #e6d0a8;
+    --sf-bg: #3a3226;
+    --su: #b7dde2;
+    --su-bg: #243438;
+    --wi: #c5d2ea;
+    --wi-bg: #262c3a;
     --danger: #f0a0a0;
     color-scheme: dark;
   }
@@ -345,6 +357,9 @@
   }
   .badge.ss { background: var(--ss-bg); color: var(--ss); }
   .badge.fw { background: var(--fw-bg); color: var(--fw); }
+  .badge.sf { background: var(--sf-bg); color: var(--sf); }
+  .badge.su { background: var(--su-bg); color: var(--su); }
+  .badge.wi { background: var(--wi-bg); color: var(--wi); }
   .menu-btn {
     border: 0; background: transparent; color: var(--ink-soft);
     width: 28px; height: 28px; border-radius: 999px; flex: 0 0 auto;
@@ -384,6 +399,7 @@
     display: flex; align-items: center; gap: 8px;
     padding: 4px 12px 8px;
     flex: 0 0 auto;
+    flex-wrap: wrap;
   }
   .back {
     width: 40px; height: 40px; border-radius: 999px;
@@ -400,7 +416,7 @@
   }
   .title-input::placeholder { color: color-mix(in srgb, var(--ink) 35%, transparent); }
   .seg { display: flex; background: var(--chip); border-radius: 999px; padding: 3px; flex: 0 0 auto; }
-  .seg button { border: 0; background: transparent; border-radius: 999px; padding: 6px 10px; font-size: 12.5px; color: var(--ink-soft); font-weight: 500; }
+  .seg button { border: 0; background: transparent; border-radius: 999px; padding: 6px 10px; font-size: 12.5px; color: var(--ink-soft); font-weight: 500; white-space: nowrap; }
   .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-soft); }
   .save-dot { font-size: 12px; color: var(--ink-soft); min-width: 42px; text-align: right; }
   .sel-bar {
@@ -591,6 +607,10 @@
     .title-input { font-size: 20px; }
     .seg button { padding: 6px 8px; }
     .save-dot { display: none; }
+  }
+  @media (max-width: 640px) {
+    .editor-bar .seg { width: 100%; }
+    .editor-bar .seg button { flex: 1; padding: 6px 4px; font-size: 12px; }
   }
   @media (min-width: 1280px) {
     .editor-body { grid-template-columns: 260px minmax(0, 1fr) 380px; }
@@ -1388,11 +1408,21 @@ function filteredItems() {
   if (state.cat === 'all') return state.items;
   return state.items.filter((it) => it.category === state.cat);
 }
+function seasonMatches(season, filter) {
+  if (filter === 'all') return true;
+  if (season === filter) return true;
+  if (season === 'ss') return filter === 'sf' || filter === 'su';
+  if (season === 'fw') return filter === 'sf' || filter === 'wi';
+  return false;
+}
 function filteredOutfits(list) {
   if (state.season === 'all') return list;
-  return list.filter((o) => o.season === state.season);
+  return list.filter((o) => seasonMatches(o.season, state.season));
 }
 function seasonBadge(season) {
+  if (season === 'sf') return '<span class="badge sf">봄/가을</span>';
+  if (season === 'su') return '<span class="badge su">여름</span>';
+  if (season === 'wi') return '<span class="badge wi">겨울</span>';
   if (season === 'ss') return '<span class="badge ss">봄여름</span>';
   if (season === 'fw') return '<span class="badge fw">가을겨울</span>';
   return '';
@@ -1403,8 +1433,9 @@ function chipsHtml(current, name) {
     return all + CATS.map(([id, label]) => `<button class="chip" data-act="chip" data-group="cat" data-value="${id}" aria-pressed="${current === id ? 'true' : 'false'}">${label}</button>`).join('');
   }
   return all + [
-    ['ss', '봄여름'],
-    ['fw', '가을겨울'],
+    ['sf', '봄/가을'],
+    ['su', '여름'],
+    ['wi', '겨울'],
   ].map(([id, label]) => `<button class="chip" data-act="chip" data-group="season" data-value="${id}" aria-pressed="${current === id ? 'true' : 'false'}">${label}</button>`).join('');
 }
 function clothCard(item, { dock = false } = {}) {
@@ -1616,7 +1647,7 @@ function viewLooks() {
       <div>
         <p class="eyebrow">Looks</p>
         <h1>코디</h1>
-        <p class="dek">시즌이 지나면 봄여름·가을겨울로 숨겼다가, 전체에서 다시 꺼내면 돼요.</p>
+        <p class="dek">시즌이 지나면 봄/가을·여름·겨울로 숨겼다가, 전체에서 다시 꺼내면 돼요.</p>
       </div>
       <button class="btn-primary" data-act="new-outfit">새 코디</button>
     </div>
@@ -1669,8 +1700,9 @@ function viewEditor() {
       <input class="title-input" data-field="title" placeholder="이름 없는 코디" aria-label="코디 이름" autocomplete="off">
       <div class="seg" role="group" aria-label="시즌 태그">
         <button data-act="season" data-value="" aria-pressed="${!o.season ? 'true' : 'false'}">없음</button>
-        <button data-act="season" data-value="ss" aria-pressed="${o.season === 'ss' ? 'true' : 'false'}">봄여름</button>
-        <button data-act="season" data-value="fw" aria-pressed="${o.season === 'fw' ? 'true' : 'false'}">가을겨울</button>
+        <button data-act="season" data-value="sf" aria-pressed="${o.season === 'sf' ? 'true' : 'false'}">봄/가을</button>
+        <button data-act="season" data-value="su" aria-pressed="${o.season === 'su' ? 'true' : 'false'}">여름</button>
+        <button data-act="season" data-value="wi" aria-pressed="${o.season === 'wi' ? 'true' : 'false'}">겨울</button>
       </div>
       <span class="save-dot">${esc(state.savedLabel || '')}</span>
     </div>
