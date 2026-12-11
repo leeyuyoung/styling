@@ -435,6 +435,30 @@
   .empty p { margin: 0; color: var(--ink-soft); }
 
   .folders { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  @media (max-width: 720px) {
+    .gallery.wardrobe,
+    .folders {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 8px;
+    }
+    .gallery.wardrobe .swatch { padding: 8px 6px; }
+    .gallery.wardrobe .cat-label { font-size: 11px; padding-top: 6px; }
+    .gallery.wardrobe .card-foot .icon-btn { width: 22px; height: 22px; margin-top: 4px; }
+    .folder { padding: 6px; }
+    .folder h3 {
+      margin: 8px 1px 0;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .folder p {
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
   .folder {
     padding: 12px;
     cursor: pointer;
@@ -445,8 +469,8 @@
   }
   .folder-well {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
     background: #fff;
     border-radius: 0;
     padding: 0;
@@ -1549,8 +1573,8 @@ function lookCard(o) {
   </article>`;
 }
 function folderCard(col) {
-  const outfits = (col.outfitIds || []).map(outfitById).filter(Boolean).slice(0, 4);
-  const cells = [0, 1, 2, 3].map((i) => outfits[i]
+  const outfits = (col.outfitIds || []).map(outfitById).filter(Boolean).slice(0, 3);
+  const cells = [0, 1, 2].map((i) => outfits[i]
     ? `<div class="thumb"><canvas data-thumb="${outfits[i].id}"></canvas></div>`
     : '<div class="blank"></div>').join('');
   return `<button class="card folder" data-act="open-folder" data-id="${col.id}">
@@ -1706,7 +1730,7 @@ function viewWardrobe() {
       <button class="btn-primary" data-act="add-clothes">${esc(addLabel)}</button>
     </div>
     <div class="sticky-tools"><div class="chips">${chipsHtml(state.cat, 'cat')}</div></div>
-    ${list.length ? `<div class="gallery">${list.map((it) => clothCard(it)).join('')}</div>` : `<div class="empty"><h2>아직 옷이 없어요</h2><p>흰 배경에 가까운 사진일수록 누끼가 단정해요.</p></div>`}
+    ${list.length ? `<div class="gallery wardrobe">${list.map((it) => clothCard(it)).join('')}</div>` : `<div class="empty"><h2>아직 옷이 없어요</h2><p>흰 배경에 가까운 사진일수록 누끼가 단정해요.</p></div>`}
     <input type="file" accept="image/*" multiple hidden data-file="clothes">
   </div>`;
 }
