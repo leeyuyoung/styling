@@ -123,8 +123,15 @@
   }
   .check-form {
     display: flex;
+    align-items: center;
     gap: 8px;
-    margin: 0 0 22px;
+    margin: 18px 0 22px;
+  }
+  .check-form .btn-primary {
+    padding: 9px 14px;
+    font-size: 13px;
+    line-height: 1;
+    border-radius: 4px;
   }
   .check-form input {
     flex: 1;
@@ -136,16 +143,6 @@
     font-size: 15px;
   }
   .check-form input::placeholder { color: color-mix(in srgb, var(--ink) 34%, transparent); }
-  .check-form .btn-primary {
-    border-radius: 999px;
-    padding: 7px 14px;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0;
-    border-color: color-mix(in srgb, var(--ink) 18%, transparent);
-    background: color-mix(in srgb, var(--ink) 8%, var(--bg));
-    color: color-mix(in srgb, var(--ink) 62%, transparent);
-  }
   .check-list {
     display: flex;
     flex-direction: column;
@@ -154,9 +151,9 @@
   }
   .check-row {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) 36px;
+    grid-template-columns: 24px minmax(0, 1fr) 36px;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
     padding: 12px 0;
     border-bottom: 1px solid var(--line);
     background: transparent;
@@ -166,25 +163,27 @@
     text-decoration: line-through;
   }
   .check-toggle {
-    width: 22px;
-    height: 22px;
-    border: 1px solid var(--ink);
+    width: 18px;
+    height: 18px;
+    border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+    border-radius: 4px;
     background: transparent;
     padding: 0;
     display: grid;
     place-items: center;
   }
   .check-row.done .check-toggle {
-    background: var(--ink);
+    background: color-mix(in srgb, var(--ink) 45%, transparent);
+    border-color: transparent;
     color: var(--paper);
   }
-  .check-toggle svg { width: 12px; height: 12px; display: block; }
+  .check-toggle svg { width: 10px; height: 10px; display: block; }
   .check-title {
     border: 0;
     background: transparent;
     text-align: left;
     padding: 0;
-    font-size: 15px;
+    font-size: 13px;
     letter-spacing: -0.02em;
   }
   .check-del {
@@ -196,6 +195,7 @@
     display: grid;
     place-items: center;
   }
+  .check-del svg { width: 16px; height: 16px; }
   .check-meta {
     margin: 0 0 18px;
     color: var(--ink-soft);
@@ -251,12 +251,33 @@
   }
   .view-head {
     display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 26px 0 6px;
+  }
+  .view-head > div { min-width: 0; }
+  .view-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+  .view-head-row h1 { flex: 1; min-width: 0; }
+  .view-head-row .btn-primary {
+    margin-left: auto;
+    margin-top: 1px;
+    flex-shrink: 0;
+    border-radius: 4px;
+  }
+  .view-head:has(.row-actions) {
+    flex-direction: row;
     align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
-    padding: 26px 0 6px;
   }
-  .view-head > div { min-width: 0; flex: 1; }
+  .view-head:has(.row-actions) > div { flex: 1; }
   .eyebrow {
     margin: 0 0 6px;
     font-family: var(--sans);
@@ -267,7 +288,7 @@
     color: var(--ink-soft);
     font-size: 11px;
   }
-  .view-head h1 { margin: 0; font-size: 34px; line-height: 0.95; letter-spacing: -0.06em; }
+  .view-head h1 { margin: 0; font-size: 26px; line-height: 1; letter-spacing: -0.05em; }
   .dek { margin: 8px 0 0; color: var(--ink-soft); font-size: 13px; max-width: 46ch; }
   .btn, .btn-primary { white-space: nowrap; flex-shrink: 0; }
   .btn {
@@ -305,8 +326,10 @@
     z-index: 4;
     margin: 0 calc(var(--scroll-x) * -1);
     padding: 12px var(--scroll-x) 12px;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 58%, transparent);
+    border-bottom: 0;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
   .chips { display: flex; gap: 14px; overflow: auto; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
@@ -354,6 +377,7 @@
     background: #ffffff;
     cursor: pointer;
     overflow: hidden;
+    border-radius: 4px;
   }
   .swatch img {
     width: 100%;
@@ -378,6 +402,7 @@
     width: 28px; height: 28px; margin-top: 6px;
     color: var(--ink-soft);
   }
+  .card-foot .icon-btn svg { width: 16px; height: 16px; }
   .on-mark {
     position: absolute; left: 8px; top: 8px;
     background: var(--ink); color: var(--paper);
@@ -394,6 +419,7 @@
     background: var(--paper);
     padding: 16px 12px 12px;
     box-shadow: 0 12px 24px rgba(17, 17, 17, 0.12);
+    border-radius: 4px;
   }
   .look-card .clip {
     position: absolute;
@@ -429,7 +455,7 @@
     }
     .look-card { padding: 10px 6px 8px; }
     .look-copy { padding: 8px 1px 0; gap: 4px; flex-wrap: wrap; }
-    .look-title { font-size: 11px; }
+    .look-title { font-size: 10px; }
     .look-card .badge { font-size: 10px; }
     .look-card .clip { width: 13px; height: 34px; top: -16px; }
     .look-card .menu-btn { width: 18px; height: 18px; right: 3px; top: 3px; }
@@ -442,7 +468,7 @@
   }
   .look-copy { display: flex; align-items: baseline; gap: 8px; padding: 10px 2px 0; }
   .look-title {
-    font-family: var(--sans); font-size: 13px; font-weight: 500; letter-spacing: -0.02em;
+    font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: -0.02em;
     flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .look-card .menu-btn {
@@ -461,6 +487,8 @@
     background: #fff;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
     position: relative;
+    border-radius: 4px;
+    overflow: hidden;
   }
   .thumb canvas { width: 100%; height: 100%; display: block; }
   .badge {
@@ -500,7 +528,10 @@
     }
     .gallery.wardrobe .swatch { padding: 0; }
     .gallery.wardrobe .cat-label { font-size: 11px; padding-top: 6px; }
-    .gallery.wardrobe .card-foot .icon-btn { width: 22px; height: 22px; margin-top: 4px; }
+    .gallery.wardrobe .card-foot .icon-btn { width: 20px; height: 20px; margin-top: 4px; }
+    .gallery.wardrobe .card-foot .icon-btn svg { width: 14px; height: 14px; }
+    .check-del { width: 32px; height: 32px; }
+    .check-del svg { width: 15px; height: 15px; }
     .folders {
       grid-template-columns: minmax(0, 1fr);
       gap: 18px;
@@ -717,8 +748,8 @@
     .tabs button { padding: 6px 0; font-size: 12.5px; }
     .top { gap: 8px; padding-left: 14px; padding-right: 12px; }
     .icon-btn { width: 32px; height: 32px; }
-    .view-head { flex-direction: column; align-items: stretch; }
-    .view-head h1 { font-size: 30px; }
+    .view-head:has(.row-actions) { flex-direction: column; align-items: stretch; }
+    .view-head h1 { font-size: 24px; }
     .row-actions { justify-content: flex-start; }
     .editor-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); padding: 10px 10px 0; }
     .stage-col { grid-column: 1; grid-row: 1; }
@@ -1789,14 +1820,13 @@ function modalHtml() {
 
 function viewWardrobe() {
   const list = filteredItems();
-  const addLabel = state.cat === 'all' ? '사진 추가' : `${catOf(state.cat)}로 추가`;
   return `<div class="scroll">
     <div class="view-head">
-      <div>
-        <p class="eyebrow">wardrobe</p>
+      <p class="eyebrow">wardrobe</p>
+      <div class="view-head-row">
         <h1>옷장</h1>
+        <button class="btn-primary" data-act="add-clothes">추가</button>
       </div>
-      <button class="btn-primary" data-act="add-clothes">${esc(addLabel)}</button>
     </div>
     <div class="sticky-tools"><div class="chips">${chipsHtml(state.cat, 'cat')}</div></div>
     ${list.length ? `<div class="gallery wardrobe">${list.map((it) => clothCard(it)).join('')}</div>` : `<div class="empty"><h2>아직 옷이 없어요</h2><p>흰 배경에 가까운 사진일수록 누끼가 단정해요.</p></div>`}
@@ -1807,11 +1837,11 @@ function viewLooks() {
   const list = filteredOutfits(state.outfits);
   return `<div class="scroll">
     <div class="view-head">
-      <div>
-        <p class="eyebrow">looks</p>
+      <p class="eyebrow">looks</p>
+      <div class="view-head-row">
         <h1>코디</h1>
+        <button class="btn-primary" data-act="new-outfit">추가</button>
       </div>
-      <button class="btn-primary" data-act="new-outfit">새 코디</button>
     </div>
     <div class="sticky-tools"><div class="chips">${chipsHtml(state.season, 'season')}</div></div>
     ${list.length ? `<div class="gallery looks">${list.map(lookCard).join('')}</div>` : `<div class="empty"><h2>${state.outfits.length ? '이 시즌의 코디가 없어요' : '아직 코디가 없어요'}</h2><p>${state.outfits.length ? '전체로 돌리면 숨겨 둔 코디가 다시 보여요.' : '흰 보드 위에 옷을 올려 한 벌을 만들어 보세요.'}</p></div>`}
@@ -1841,11 +1871,11 @@ function viewFolder() {
 function viewFolders() {
   return `<div class="scroll">
     <div class="view-head">
-      <div>
-        <p class="eyebrow">collections</p>
+      <p class="eyebrow">collections</p>
+      <div class="view-head-row">
         <h1>컬렉션</h1>
+        <button class="btn-primary" data-act="new-folder">추가</button>
       </div>
-      <button class="btn-primary" data-act="new-folder">새 컬렉션</button>
     </div>
     ${state.collections.length ? `<div class="gallery folders">${state.collections.map(folderCard).join('')}</div>` : `<div class="empty"><h2>아직 컬렉션이 없어요</h2><p>여행, 출근, 이번 시즌처럼 묶어 보면 좋아요.</p></div>`}
   </div>`;
@@ -1861,10 +1891,9 @@ function viewChecklist() {
   const left = list.filter((row) => !row.done).length;
   return `<div class="scroll">
     <div class="view-head">
-      <div>
-        <p class="eyebrow">upload list</p>
+      <p class="eyebrow">upload list</p>
+      <div class="view-head-row">
         <h1>체크리스트</h1>
-        <p class="dek">올릴 옷을 적어 두고, 올리면 체크하세요.</p>
       </div>
     </div>
     <form class="check-form" data-act="add-check">
