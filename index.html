@@ -15,23 +15,24 @@
 </script>
 <style>
   :root {
-    --bg: #f3f3f3;
-    --bg-2: #fafafa;
+    --bg: #f6f6f8;
+    --bg-2: #ffffff;
     --paper: #ffffff;
-    --ink: #111111;
-    --ink-soft: #6d6d6d;
-    --line: rgba(17, 17, 17, 0.12);
-    --accent: #111111;
+    --ink: #1c1c1e;
+    --ink-soft: #8e8e93;
+    --line: rgba(60, 60, 67, 0.18);
+    --accent: #1c1c1e;
     --accent-ink: #ffffff;
+    --ios-blue: #007aff;
     --chip: transparent;
-    --chip-on: #111111;
+    --chip-on: #1c1c1e;
     --chip-on-ink: #ffffff;
     --shadow: none;
     --shadow-soft: none;
-    --serif: "Instrument Sans", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
-    --sans: "Instrument Sans", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+    --serif: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Instrument Sans", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Instrument Sans", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
     --board: #ffffff;
-    --danger: #b42318;
+    --danger: #ff3b30;
     --ss: #3f6b52;
     --ss-bg: transparent;
     --fw: #555555;
@@ -42,7 +43,7 @@
     --su-bg: transparent;
     --wi: #333333;
     --wi-bg: transparent;
-    --radius: 0px;
+    --radius: 10px;
     --clip: #c5c8cc;
     color-scheme: light;
   }
@@ -140,10 +141,7 @@
   }
   .check-form .btn-primary {
     height: 40px;
-    padding: 0 14px;
-    font-size: 13px;
-    line-height: 1;
-    border-radius: 4px;
+    padding: 0 16px;
     display: inline-flex;
     align-items: center;
     box-sizing: border-box;
@@ -230,7 +228,7 @@
   .sync-note { margin: 0 0 12px; color: var(--ink-soft); font-size: 13px; }
   .sync-note a { color: var(--ink); }
   .modal input[type="password"], .modal input[type="text"] {
-    width: 100%; border-radius: 0; border: 1px solid var(--line);
+    width: 100%; border-radius: var(--radius); border: 1px solid var(--line);
     background: var(--bg); padding: 12px; margin-top: 8px;
   }
   .sync-status { margin: 10px 0 0; font-size: 12px; color: var(--ink-soft); }
@@ -284,10 +282,86 @@
     flex: 1;
     min-width: 0;
   }
-  .view-head-row .btn-primary {
+  .view-head-actions {
     margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     flex-shrink: 0;
-    border-radius: 4px;
+  }
+  .btn-select {
+    border: 0;
+    background: rgba(120, 120, 128, 0.16);
+    color: var(--ios-blue);
+    border-radius: 980px;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+  .btn-select[aria-pressed="true"] {
+    background: rgba(120, 120, 128, 0.24);
+    color: var(--ios-blue);
+  }
+  .view-head-row .btn-primary,
+  .check-form .btn-primary {
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 980px;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    letter-spacing: 0;
+  }
+  .btn-select-danger {
+    border: 0;
+    background: var(--danger);
+    color: #fff;
+    border-radius: 980px;
+    padding: 8px 14px;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .btn-select-danger:disabled {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+  .card.selecting .swatch { cursor: pointer; }
+  .card.selected .swatch img {
+    opacity: 0.45;
+  }
+  .card.selected .swatch::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.28);
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .card-check {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ios-blue);
+    border: 1.5px solid #fff;
+    box-shadow: 0 0.5px 2px rgba(0, 0, 0, 0.22);
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .card-check svg {
+    width: 11px;
+    height: 11px;
+    color: #fff;
+    display: block;
   }
   .view-head:has(.row-actions) {
     flex-direction: row;
@@ -312,7 +386,7 @@
   .btn {
     border: 1px solid var(--ink);
     background: var(--paper);
-    border-radius: 0;
+    border-radius: var(--radius);
     padding: 9px 14px;
     font-weight: 500;
     font-size: 13px;
@@ -321,7 +395,7 @@
     border: 1px solid var(--accent);
     background: var(--accent);
     color: var(--accent-ink);
-    border-radius: 0;
+    border-radius: var(--radius);
     padding: 9px 16px;
     font-weight: 600;
     font-size: 13px;
@@ -332,7 +406,7 @@
     background: transparent;
     color: var(--ink-soft);
     padding: 8px 0;
-    border-radius: 0;
+    border-radius: var(--radius);
     font-size: 12px;
   }
   .btn-danger { color: var(--danger); }
@@ -366,6 +440,14 @@
     background: transparent;
     color: var(--ink);
     border-bottom-color: var(--ink);
+  }
+  .chip-count {
+    margin-left: 0.28em;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: color-mix(in srgb, currentColor 42%, transparent);
+    vertical-align: 0.08em;
   }
 
   .gallery {
@@ -535,8 +617,8 @@
     text-align: center;
     padding: 28px 12px;
   }
-  .empty h2 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.05em; }
-  .empty p { margin: 0; color: var(--ink-soft); }
+  .empty h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.03em; font-weight: 600; }
+  .empty p { margin: 0; color: var(--ink-soft); font-size: 13px; }
 
   .folders { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   @media (max-width: 720px) {
@@ -589,9 +671,15 @@
     border-bottom: 1px solid var(--line);
   }
   .back {
-    width: 36px; height: 36px; border-radius: 0;
-    border: 1px solid var(--line); background: var(--paper);
+    width: 36px; height: 36px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    padding: 0;
   }
+  .back svg { width: 18px; height: 18px; display: block; }
   .title-input {
     flex: 1; min-width: 0;
     border: 0; background: transparent;
@@ -600,7 +688,12 @@
     letter-spacing: -0.05em;
     padding: 4px 2px;
   }
-  .title-input::placeholder { color: color-mix(in srgb, var(--ink) 32%, transparent); }
+  .title-input::placeholder {
+    color: color-mix(in srgb, var(--ink) 32%, transparent);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
   .seg { display: flex; background: transparent; border-radius: 0; padding: 0; gap: 12px; flex: 0 0 auto; }
   .seg button {
     border: 0; background: transparent; border-radius: 0; padding: 4px 0;
@@ -815,7 +908,7 @@
     width: min(440px, 100%);
     background: var(--paper);
     color: var(--ink);
-    border-radius: 0;
+    border-radius: var(--radius);
     padding: 22px;
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
     border: 1px solid var(--line);
@@ -823,7 +916,7 @@
     overflow: auto;
   }
   .modal.wide { width: min(640px, 100%); }
-  .modal h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.04em; }
+  .modal h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.03em; }
   .modal-head {
     display: flex;
     align-items: flex-start;
@@ -846,20 +939,32 @@
   .modal-close svg { width: 18px; height: 18px; display: block; }
   .modal .sub { margin: 0 0 14px; color: var(--ink-soft); font-size: 13px; }
   .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .cat-grid button, .pick-list button.pick {
+  .cat-grid button {
     border: 1px solid var(--line);
     background: var(--paper);
-    border-radius: 0;
+    border-radius: var(--radius);
     padding: 12px;
+    text-align: left;
+    font-weight: 500;
+  }
+  .pick-list button.pick {
+    border: 0;
+    background: transparent;
+    border-radius: var(--radius);
+    padding: 12px 2px;
     text-align: left;
     font-weight: 500;
   }
   .cat-grid button[aria-pressed="true"], .pick.on {
     background: var(--chip-on); color: var(--chip-on-ink); border-color: transparent;
   }
+  .pick-list button.pick.on {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
   .modal input[type="text"] {
-    width: 100%; border-radius: 0; border: 1px solid var(--line);
+    width: 100%; border-radius: var(--radius); border: 1px solid var(--line);
     background: var(--bg); padding: 12px; margin-top: 8px;
   }
   .pick-list { display: flex; flex-direction: column; gap: 8px; }
@@ -867,13 +972,13 @@
     display: flex; gap: 10px; align-items: center; width: 100%;
   }
   .pick .mini {
-    width: 42px; height: 56px; border-radius: 0; overflow: hidden; background: #fff; flex: 0 0 auto;
+    width: 42px; height: 56px; border-radius: var(--radius); overflow: hidden; background: #fff; flex: 0 0 auto;
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.06);
   }
   .pick .mini canvas { width: 100%; height: 100%; }
   .preview-stage {
     background: var(--bg);
-    border-radius: 0;
+    border-radius: var(--radius);
     display: grid; place-items: center;
     min-height: 240px;
     padding: 20px;
@@ -884,7 +989,7 @@
     position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
     transform: translateX(-50%) translateY(12px);
     background: var(--chip-on); color: var(--chip-on-ink);
-    padding: 10px 14px; border-radius: 0;
+    padding: 10px 14px; border-radius: var(--radius);
     font-size: 13px; opacity: 0; pointer-events: none;
     transition: opacity .2s ease, transform .2s ease;
     z-index: 60; max-width: min(92vw, 420px); text-align: center;
@@ -956,6 +1061,8 @@ const state = {
   savedLabel: '',
   syncStatus: '',
   syncAt: 0,
+  selectMode: false,
+  selectedIds: [],
 };
 
 let db;
@@ -1653,10 +1760,17 @@ function seasonBadge(season) {
   return '';
 }
 function chipsHtml(current, name) {
-  const all = `<button class="chip" data-act="chip" data-group="${name}" data-value="all" aria-pressed="${current === 'all' ? 'true' : 'false'}">전체</button>`;
   if (name === 'cat') {
-    return all + CATS.map(([id, label]) => `<button class="chip" data-act="chip" data-group="cat" data-value="${id}" aria-pressed="${current === id ? 'true' : 'false'}">${label}</button>`).join('');
+    const total = state.items.length;
+    const counts = Object.fromEntries(CATS.map(([id]) => [id, 0]));
+    for (const it of state.items) {
+      if (counts[it.category] != null) counts[it.category] += 1;
+    }
+    const chip = (id, label, n) =>
+      `<button class="chip" data-act="chip" data-group="cat" data-value="${id}" aria-pressed="${current === id ? 'true' : 'false'}">${label}<span class="chip-count">${n}</span></button>`;
+    return chip('all', '전체', total) + CATS.map(([id, label]) => chip(id, label, counts[id] || 0)).join('');
   }
+  const all = `<button class="chip" data-act="chip" data-group="${name}" data-value="all" aria-pressed="${current === 'all' ? 'true' : 'false'}">전체</button>`;
   return all + [
     ['sf', '봄/가을'],
     ['su', '여름'],
@@ -1674,15 +1788,19 @@ function clothCard(item, { dock = false } = {}) {
       <button class="dock-cat" data-act="recat" data-id="${item.id}">${esc(catOf(item.category))}</button>
     </div>`;
   }
-  return `<article class="card">
-    <button class="swatch" data-act="preview" data-id="${item.id}" aria-label="${esc(catOf(item.category))} 크게 보기">
+  const selecting = state.selectMode && state.tab === 'wardrobe';
+  const picked = selecting && state.selectedIds.includes(item.id);
+  const swatchAct = selecting ? 'toggle-select-item' : 'preview';
+  return `<article class="card${selecting ? ' selecting' : ''}${picked ? ' selected' : ''}">
+    <button class="swatch" data-act="${swatchAct}" data-id="${item.id}" aria-label="${esc(catOf(item.category))} ${selecting ? (picked ? '선택 해제' : '선택') : '크게 보기'}" aria-pressed="${picked ? 'true' : 'false'}">
       <img alt="" src="${itemUrl(item)}" draggable="false">
+      ${picked ? `<span class="card-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>` : ''}
     </button>
     <div class="card-foot">
-      <button class="cat-label" data-act="recat" data-id="${item.id}">${esc(catOf(item.category))}</button>
-      <button class="icon-btn" data-act="del-item" data-id="${item.id}" aria-label="옷 삭제">
+      <button class="cat-label" data-act="${selecting ? 'toggle-select-item' : 'recat'}" data-id="${item.id}">${esc(catOf(item.category))}</button>
+      ${selecting ? '' : `<button class="icon-btn" data-act="del-item" data-id="${item.id}" aria-label="옷 삭제">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 4h4"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M10 11v6M14 11v6"/></svg>
-      </button>
+      </button>`}
     </div>
   </article>`;
 }
@@ -1810,7 +1928,6 @@ function modalHtml() {
   }
   if (m.type === 'outfit-menu') {
     const o = outfitById(m.outfitId);
-    const cols = state.collections;
     return `<div class="modal-back" data-act="modal-close">
       <div class="modal" role="dialog" aria-modal="true">
         <div class="modal-head">
@@ -1823,7 +1940,6 @@ function modalHtml() {
           <button class="pick" data-act="ask-folder-for-outfit" data-id="${m.outfitId}">컬렉션에 담기</button>
           <button class="pick btn-danger" data-act="del-outfit" data-id="${m.outfitId}">코디 삭제</button>
         </div>
-        ${cols.length ? '' : '<p class="sub">컬렉션을 아직 만들지 않았다면, 담을 때 새로 만들 수 있어요.</p>'}
       </div>
     </div>`;
   }
@@ -1862,12 +1978,18 @@ function modalHtml() {
 
 function viewWardrobe() {
   const list = filteredItems();
+  const n = state.selectedIds.length;
   return `<div class="scroll">
     <div class="view-head">
       <p class="eyebrow">wardrobe</p>
       <div class="view-head-row">
         <h1>옷장</h1>
-        <button class="btn-primary" data-act="add-clothes">추가</button>
+        <div class="view-head-actions">
+          <button class="btn-select" data-act="toggle-select" aria-pressed="${state.selectMode ? 'true' : 'false'}">${state.selectMode ? '취소' : '선택'}</button>
+          ${state.selectMode
+            ? `<button class="btn-select-danger" data-act="bulk-delete-items" ${n ? '' : 'disabled'}>삭제${n ? ` ${n}` : ''}</button>`
+            : `<button class="btn-primary" data-act="add-clothes">추가</button>`}
+        </div>
       </div>
     </div>
     <div class="sticky-tools"><div class="chips">${chipsHtml(state.cat, 'cat')}</div></div>
@@ -1963,7 +2085,9 @@ function viewEditor() {
   const sheet = state.sheet;
   return `<div class="editor ${sheet === 'wardrobe' ? 'sheet-wardrobe' : ''} ${sheet === 'ref' ? 'sheet-ref' : ''}">
     <div class="editor-bar">
-      <button class="back" data-act="close-editor" aria-label="코디 목록">←</button>
+      <button class="back" data-act="close-editor" aria-label="코디 목록">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
       <input class="title-input" data-field="title" placeholder="이름 없는 코디" aria-label="코디 이름" autocomplete="off">
       <div class="seg" role="group" aria-label="시즌 태그">
         <button data-act="season" data-value="" aria-pressed="${!o.season ? 'true' : 'false'}">없음</button>
@@ -2218,12 +2342,10 @@ async function recategorize(id) {
   toast(`카테고리를 ${catOf(next)}로 바꿨어요`);
   render();
 }
-async function deleteItem(id) {
+async function removeItemById(id) {
   const item = itemById(id);
   if (!item) return;
   const used = state.outfits.filter((o) => (o.items || []).some((p) => p.itemId === id));
-  const ok = await askConfirm('이 옷을 삭제할까요?', used.length ? `코디 ${used.length}벌에서도 함께 빠집니다.` : '옷장에서만 지웁니다.', '삭제');
-  if (!ok) return;
   await idbDel('items', id);
   const url = itemUrls.get(id);
   if (url) URL.revokeObjectURL(url);
@@ -2235,6 +2357,33 @@ async function deleteItem(id) {
     o.updatedAt = Date.now();
     await persistOutfit(o, { bake: true });
   }
+}
+async function deleteItem(id) {
+  const item = itemById(id);
+  if (!item) return;
+  const used = state.outfits.filter((o) => (o.items || []).some((p) => p.itemId === id));
+  const ok = await askConfirm('이 옷을 삭제할까요?', used.length ? `코디 ${used.length}벌에서도 함께 빠집니다.` : '옷장에서만 지웁니다.', '삭제');
+  if (!ok) return;
+  await removeItemById(id);
+  render();
+}
+function clearSelectMode() {
+  state.selectMode = false;
+  state.selectedIds = [];
+}
+async function bulkDeleteItems() {
+  const ids = [...state.selectedIds];
+  if (!ids.length) return;
+  const usedCount = state.outfits.filter((o) => (o.items || []).some((p) => ids.includes(p.itemId))).length;
+  const ok = await askConfirm(
+    `선택한 옷 ${ids.length}장을 삭제할까요?`,
+    usedCount ? `코디 ${usedCount}벌에서도 함께 빠집니다.` : '옷장에서만 지웁니다.',
+    '삭제'
+  );
+  if (!ok) return;
+  for (const id of ids) await removeItemById(id);
+  clearSelectMode();
+  toast(`${ids.length}장을 삭제했어요`);
   render();
 }
 async function newOutfit() {
@@ -2496,6 +2645,7 @@ async function handleAction(act, el) {
         await persistOutfit(o, { bake: true });
       }
     }
+    clearSelectMode();
     saveNav();
     location.reload();
     return;
@@ -2514,9 +2664,25 @@ async function handleAction(act, el) {
     state.tab = el.dataset.value;
     state.folderId = null;
     state.modal = null;
+    clearSelectMode();
     render();
     return;
   }
+  if (act === 'toggle-select') {
+    if (state.selectMode) clearSelectMode();
+    else { state.selectMode = true; state.selectedIds = []; }
+    render();
+    return;
+  }
+  if (act === 'toggle-select-item') {
+    if (!state.selectMode) return;
+    const id = el.dataset.id;
+    if (state.selectedIds.includes(id)) state.selectedIds = state.selectedIds.filter((x) => x !== id);
+    else state.selectedIds = [...state.selectedIds, id];
+    render();
+    return;
+  }
+  if (act === 'bulk-delete-items') { await bulkDeleteItems(); return; }
   if (act === 'sync-open') { state.modal = { type: 'sync' }; render(); return; }
   if (act === 'sync-now') { await syncNow(); return; }
   if (act === 'chip') {
