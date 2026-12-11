@@ -232,17 +232,19 @@
 
   .shell-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .scroll {
+    --scroll-x: 22px;
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 18px 22px calc(28px + env(safe-area-inset-bottom));
+    /* No top padding — sticky chips would leave a gap under the header */
+    padding: 0 var(--scroll-x) calc(28px + env(safe-area-inset-bottom));
   }
   .view-head {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 16px;
-    padding: 8px 0 6px;
+    padding: 26px 0 6px;
   }
   .view-head > div { min-width: 0; flex: 1; }
   .eyebrow {
@@ -291,9 +293,10 @@
     position: sticky;
     top: 0;
     z-index: 4;
-    padding: 16px 0 18px;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(10px);
+    margin: 0 calc(var(--scroll-x) * -1);
+    padding: 12px var(--scroll-x) 12px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
   }
   .chips { display: flex; gap: 14px; overflow: auto; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
@@ -321,7 +324,7 @@
   }
   @media (min-width: 900px) {
     .gallery { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 36px 24px; }
-    .scroll { padding-left: 36px; padding-right: 36px; }
+    .scroll { --scroll-x: 36px; }
   }
   .card {
     background: transparent;
@@ -1595,7 +1598,7 @@ function clothCard(item, { dock = false } = {}) {
     <div class="card-foot">
       <button class="cat-label" data-act="recat" data-id="${item.id}">${esc(catOf(item.category))}</button>
       <button class="icon-btn" data-act="del-item" data-id="${item.id}" aria-label="옷 삭제">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12M9 7V5h6v2M8 7l1 13h6l1-13"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 4h4"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M10 11v6M14 11v6"/></svg>
       </button>
     </div>
   </article>`;
@@ -1866,7 +1869,7 @@ function viewChecklist() {
           </button>
           <button class="check-title" data-act="toggle-check" data-id="${row.id}">${esc(row.title || '제목 없음')}</button>
           <button class="check-del" data-act="del-check" data-id="${row.id}" aria-label="삭제">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 7h12M9 7V5h6v2M8 7l1 13h6l1-13"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 4h4"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M10 11v6M14 11v6"/></svg>
           </button>
         </div>`).join('')}
       </div>` : `<div class="empty"><h2>올릴 옷을 적어 보세요</h2><p>사고 싶은 옷, 아직 사진 안 올린 옷을 체크리스트로 모아 두면 편해요.</p></div>`}
@@ -2285,6 +2288,8 @@ window.addEventListener('click', (e) => {
   const el = e.target?.closest?.('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
+  // Forms are handled by submit — clicking would otherwise add twice
+  if (act === 'add-check' || act === 'prompt-submit') return;
   if (act === 'modal-cancel' && e.target === el) { closeModal(null); return; }
   if (act === 'modal-close' && e.target !== el && !e.target.closest('.modal') && el.classList.contains('modal-back')) {
     state.modal = null; render(); return;
